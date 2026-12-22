@@ -17,6 +17,7 @@ npm run dev       # http://localhost:3000
 
 - `components/water.tsx` draws the pond and the fish on one canvas.
 - `components/play.tsx` holds the GSAP gags: falling boxes, the photo that jumps in, the finger gun, the resume bait and the giant.
+- `components/feeder.tsx` and `lib/feeder-scene.ts` show Floyd in 3D with Three.js. `public/work/floyd.glb` is made from the CAD file in the floyd-web-app repository, `docs/hardware/feeder/hagis-feeder.step`.
 - They talk to the pond through `tell()` in `lib/pond.ts`. All of it stays still for visitors who ask for reduced motion.
 
 ## Change the content

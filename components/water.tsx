@@ -2,6 +2,7 @@
 
 import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
+import { inView } from "@/lib/in-view";
 import { type PondEvents, tell } from "@/lib/pond";
 
 /* The pond under the shelf. Fish live in page depth, so they swim after the
@@ -372,8 +373,8 @@ export function Water({ looks, children }: { looks: FishLook[]; children: React.
       passing?.paused(paused);
     }
 
-    const seen = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const seen = new IntersectionObserver((entries) => {
+      visible = inView(entries);
       run();
     });
     const sized = new ResizeObserver(resize);

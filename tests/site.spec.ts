@@ -75,7 +75,7 @@ test("reduced motion switches boxes without a transition", async ({ page }) => {
 
 test("the feeder runs its cycle and the pond moves until paused", async ({ page }) => {
   await page.goto("/");
-  const pond = page.locator("canvas");
+  const pond = page.locator(".water > canvas");
   const picture = () => pond.evaluate((c: HTMLCanvasElement) => c.toDataURL());
   const pellets = () =>
     pond.evaluate((c: HTMLCanvasElement) => {
@@ -104,7 +104,7 @@ test("reduced motion keeps the fish still and hides the feeder", async ({ page }
   await expect(page.getByRole("button", { name: /Feed the fish|Push me in/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: /Take the bait/ })).toHaveCount(0);
   await expect(page.locator("[data-letter]")).toHaveCount(0);
-  const picture = () => page.locator("canvas").evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const picture = () => page.locator(".water > canvas").evaluate((c: HTMLCanvasElement) => c.toDataURL());
   const before = await picture();
   await page.waitForTimeout(400);
   expect(await picture()).toBe(before);
@@ -133,7 +133,7 @@ test("the finger fires fish food and the letters stay one heading", async ({ pag
   await page.getByRole("button", { name: "Fire fish food" }).click();
   await expect
     .poll(() =>
-      page.locator("canvas").evaluate((c: HTMLCanvasElement) => {
+      page.locator(".water > canvas").evaluate((c: HTMLCanvasElement) => {
         const { data } = c.getContext("2d")!.getImageData(0, 0, c.width, c.height);
         for (let i = 0; i < data.length; i += 4) if (data[i] === 233 && data[i + 1] === 184 && data[i + 2] === 114) return true;
         return false;
@@ -175,6 +175,59 @@ test("the Hire me letters never cover the section above and always land", async 
     .poll(() => letters.evaluateAll((all) => all.every((l) => getComputedStyle(l).visibility === "visible" && Math.abs(new DOMMatrix(getComputedStyle(l).transform).f) < 1)))
     .toBe(true);
   expect(await page.evaluate(() => (window as unknown as { seen: { strays: number } }).seen.strays)).toBe(0);
+});
+
+test("scrolling takes Floyd apart in 3D and ends by feeding the pond", async ({ page }) => {
+  // A busy page reports "hidden" and "visible" in one go. Always do that here, so nothing can rely on the first.
+  await page.addInitScript(() => {
+    const Real = IntersectionObserver;
+    window.IntersectionObserver = class extends Real {
+      constructor(tell: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        super((entries, self) => tell([{ ...entries[0], isIntersecting: false }, ...entries], self), options);
+      }
+    };
+  });
+  await page.goto("/");
+  await page.evaluate(() => {
+    Object.assign(window, { fed: 0 });
+    addEventListener("pond:drop", () => (window as unknown as { fed: number }).fed++);
+  });
+  const feeder = page.locator(".feeder");
+  const go = (to: number) =>
+    feeder.evaluate((el, to) => {
+      const box = el.getBoundingClientRect();
+      scrollTo({ top: scrollY + box.top + to * (box.height - innerHeight), behavior: "instant" });
+    }, to);
+  await go(0);
+  await expect(feeder).toHaveAttribute("data-state", "ready", { timeout: 15_000 });
+  for (const [to, title] of [
+    [0.05, "Lift the lid"],
+    [0.4, "Find the brain"],
+    [0.55, "Watch the auger"],
+    [0.97, "Feed the pond"],
+  ] as const) {
+    await go(to);
+    await expect(feeder.getByRole("heading", { level: 3 })).toHaveText([title]);
+  }
+  await expect.poll(() => page.evaluate(() => (window as unknown as { fed: number }).fed), { timeout: 15_000 }).toBeGreaterThan(2);
+});
+
+test("Floyd falls back to a picture when the 3D model cannot load", async ({ page }) => {
+  await page.route("**/floyd.glb", (route) => route.abort());
+  await page.goto("/work/floyd");
+  const feeder = page.locator(".feeder");
+  await feeder.scrollIntoViewIfNeeded();
+  await expect(feeder.getByRole("img")).toHaveAttribute("src", "/work/floyd-iso.webp", { timeout: 15_000 });
+  await expect(feeder.getByRole("heading", { level: 3 })).toHaveCount(4);
+});
+
+test("Floyd stays still under reduced motion, with every caption showing", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/work/floyd");
+  const feeder = page.locator(".feeder");
+  await feeder.scrollIntoViewIfNeeded();
+  await expect(feeder).toHaveAttribute("data-state", "ready", { timeout: 15_000 });
+  await expect(feeder.getByRole("heading", { level: 3 })).toHaveCount(4);
 });
 
 test("tugging the bait opens the resume", async ({ page, isMobile }) => {

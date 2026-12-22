@@ -1,6 +1,7 @@
 "use client";
 
 import { type PointerEvent, useEffect, useRef, useState } from "react";
+import { inView } from "@/lib/in-view";
 
 /* The maker's 87-key layout, as Impact 80 Customizer draws it. */
 type Key = { x: number; y: number; w: number; label: string; code: string; row: number; col: number };
@@ -91,12 +92,12 @@ export function Keyboard() {
   }
 
   useEffect(() => {
-    let inView = false;
-    const seen = new IntersectionObserver(([entry]) => (inView = entry.isIntersecting), { threshold: 0.6 });
+    let showing = false;
+    const seen = new IntersectionObserver((entries) => (showing = inView(entries)), { threshold: 0.6 });
     seen.observe(board.current!);
     const onKey = (event: globalThis.KeyboardEvent) => {
       const focused = document.activeElement === board.current;
-      if ((!inView && !focused) || event.repeat) return;
+      if ((!showing && !focused) || event.repeat) return;
       const i = keys.findIndex((k) => k.code === event.code);
       if (i < 0) return;
       // Space and arrows would scroll the board away while someone types on it.

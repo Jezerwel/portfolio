@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Contract } from "@/components/contract";
+import { Feeder } from "@/components/feeder";
 import { Keyboard } from "@/components/keyboard";
 import { Bait, GiantCue, Headshot } from "@/components/play";
 import { Shelf } from "@/components/shelf";
@@ -64,6 +65,20 @@ export default function Home() {
                 Open the resume
               </a>
             </div>
+          </section>
+
+          <section aria-labelledby="floyd">
+            <Feeder>
+              <h2 id="floyd" className={heading}>
+                Take Floyd apart
+              </h2>
+              <p className="mt-3 text-lg leading-snug">
+                Scroll to open the fish feeder. Drag to turn it.{" "}
+                <Link href="/work/floyd" className="text-link">
+                  Read about Floyd
+                </Link>
+              </p>
+            </Feeder>
           </section>
 
           <section className={`${wrap} grid gap-20 py-16 md:gap-28 md:py-24`} aria-label="Try the work">

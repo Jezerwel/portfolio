@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Contract } from "@/components/contract";
+import { Feeder } from "@/components/feeder";
 import { Keyboard } from "@/components/keyboard";
 import { Arrow, Contact, ExternalLink, Header } from "@/components/ui";
 import { projects, type Shot } from "@/lib/projects";
@@ -77,6 +78,15 @@ export default async function CaseStudy({ params }: Props) {
             {project.note && <p className="mt-6 text-base text-soft">{project.note}</p>}
           </div>
         </div>
+
+        {slug === "floyd" && (
+          <section aria-labelledby="apart">
+            <Feeder>
+              <h2 id="apart" className="text-2xl font-semibold tracking-tight">Take it apart</h2>
+              <p className="mt-2 text-lg leading-snug">Scroll to open the feeder. Drag to turn it.</p>
+            </Feeder>
+          </section>
+        )}
 
         {(slug === "impact-80" || slug === "tippost") && (
           <section className={`${wrap} pb-16`} aria-label="Try it">
