@@ -53,7 +53,7 @@ export function Header() {
 
 export function Contact({ className = "water water-floor", children }: { className?: string; children?: React.ReactNode }) {
   return (
-    <footer id="contact" className={`overflow-x-clip ${className}`}>
+    <footer id="contact" className={`overflow-clip ${className}`}>
       <div className="gutter mx-auto max-w-[calc(1480px+7rem)] relative flex flex-col pt-16 md:pt-24 lg:min-h-[46rem] lg:pb-24">
         <HireMe />
         <p className="mt-8 max-w-[34ch] text-xl leading-snug" data-quiet>

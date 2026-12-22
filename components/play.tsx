@@ -153,13 +153,20 @@ export function HireMe() {
       mm.add(MOTION, () => {
         const split = SplitText.create(title.current, { type: "words,chars" });
         const chars = split.chars as HTMLElement[];
-        gsap.from(chars, {
-          y: () => -innerHeight * 0.7,
-          rotation: () => gsap.utils.random(-100, 100),
-          duration: 1.5,
-          ease: "bounce.out",
-          stagger: 0.09,
-          scrollTrigger: { trigger: title.current, start: "top 78%", once: true },
+        // Hidden until they fall. The footer clips them, so they never cross the section above.
+        gsap.set(chars, { autoAlpha: 0 });
+        ScrollTrigger.create({
+          trigger: title.current,
+          start: "top 85%",
+          once: true,
+          onEnter: () => {
+            gsap.set(chars, { autoAlpha: 1 });
+            gsap.fromTo(
+              chars,
+              { y: () => -title.current!.offsetHeight * 2.2, rotation: () => gsap.utils.random(-100, 100) },
+              { y: 0, rotation: 0, duration: 1.1, ease: "bounce.out", stagger: 0.06 },
+            );
+          },
         });
 
         const lean = chars.map((c) => ({
@@ -182,7 +189,7 @@ export function HireMe() {
           if (!c || gsap.isTweening(c)) return;
           gsap
             .timeline()
-            .to(c, { y: -160, rotation: gsap.utils.random([-360, 360]), duration: 0.45, ease: "power2.out" })
+            .to(c, { y: -90, rotation: gsap.utils.random([-360, 360]), duration: 0.45, ease: "power2.out" })
             .to(c, { y: 0, duration: 0.9, ease: "bounce.out" })
             .set(c, { rotation: 0 });
           tell("scare", { ...middle(c), reach: 320 });

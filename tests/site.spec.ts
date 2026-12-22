@@ -142,6 +142,41 @@ test("the finger fires fish food and the letters stay one heading", async ({ pag
     .toBe(true);
 });
 
+test("the Hire me letters never cover the section above and always land", async ({ page }) => {
+  await page.goto("/");
+  const letters = page.locator("[data-letter]");
+  await expect(letters).toHaveCount(7);
+  // Letters that are showing above the top edge of their own section, sampled on every frame.
+  await page.evaluate(() => {
+    const seen = { strays: 0 };
+    Object.assign(window, { seen });
+    const footer = document.querySelector<HTMLElement>("#contact")!;
+    const clips = getComputedStyle(footer).overflowY === "clip";
+    const look = () => {
+      const edge = footer.getBoundingClientRect().top;
+      for (const l of document.querySelectorAll<HTMLElement>("[data-letter]")) {
+        if (!clips && getComputedStyle(l).visibility === "visible" && l.getBoundingClientRect().top < edge) seen.strays++;
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  const go = (selector: string) => page.locator(selector).evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
+  await go("section:has(> div > h2:text-is('Skills'))");
+  await page.waitForTimeout(500);
+  await expect(letters.first()).toBeHidden();
+  // Leave halfway through the fall, then come back.
+  await go("#contact");
+  await page.waitForTimeout(250);
+  await go("section:has(> div > h2:text-is('Skills'))");
+  await page.waitForTimeout(300);
+  await go("#contact");
+  await expect
+    .poll(() => letters.evaluateAll((all) => all.every((l) => getComputedStyle(l).visibility === "visible" && Math.abs(new DOMMatrix(getComputedStyle(l).transform).f) < 1)))
+    .toBe(true);
+  expect(await page.evaluate(() => (window as unknown as { seen: { strays: number } }).seen.strays)).toBe(0);
+});
+
 test("tugging the bait opens the resume", async ({ page, isMobile }) => {
   await page.goto("/");
   const bait = page.getByRole("link", { name: /Take the bait/ });
