@@ -13,6 +13,12 @@ npm install
 npm run dev       # http://localhost:3000
 ```
 
+## How the fun works
+
+- `components/water.tsx` draws the pond and the fish on one canvas.
+- `components/play.tsx` holds the GSAP gags: falling boxes, the photo that jumps in, the finger gun, the resume bait and the giant.
+- They talk to the pond through `tell()` in `lib/pond.ts`. All of it stays still for visitors who ask for reduced motion.
+
 ## Change the content
 
 - `lib/projects.ts` holds the projects. Each entry adds a box to the shelf, a row in the list and a page at `/work/<slug>`. Put its images in `public/work`.

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useMemo, useRef, useState } from "react";
 import type { Project } from "@/lib/projects";
 import { Arrow, ExternalLink } from "@/components/ui";
+import { useShelfDrop } from "@/components/play";
 import { FeedButton, Water } from "@/components/water";
 
 /** Each fish wears one project's colours. The lighter one goes on the body so it shows in the water. */
@@ -18,6 +19,8 @@ export function Shelf({ projects, children }: { projects: Project[]; children: R
   const spines = useRef<(HTMLButtonElement | null)[]>([]);
   const startX = useRef<number | null>(null);
   const swiped = useRef(false);
+  const shelf = useRef<HTMLDivElement>(null);
+  useShelfDrop(shelf);
   const last = projects.length - 1;
 
   const step = (by: number) => setActive((now) => Math.min(last, Math.max(0, now + by)));
@@ -45,6 +48,7 @@ export function Shelf({ projects, children }: { projects: Project[]; children: R
       <section id="work" aria-label="Projects">
         <div className="shelf-frame gutter overflow-x-clip">
           <div
+            ref={shelf}
             className="shelf"
             style={{ "--count": projects.length, "--active": active } as CSSProperties}
             onKeyDown={onKeyDown}

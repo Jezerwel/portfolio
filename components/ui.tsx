@@ -1,9 +1,19 @@
 import Link from "next/link";
+import { FingerGun, HireMe } from "@/components/play";
 import { profile } from "@/lib/profile";
 
 export function Arrow({ className = "" }: { className?: string }) {
   return (
-    <svg className={className} width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+    <svg
+      className={className}
+      width="18"
+      height="18"
+      viewBox="0 0 18 18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      aria-hidden
+    >
       <path d="M2 9h13M10 4l5 5-5 5" />
     </svg>
   );
@@ -30,7 +40,10 @@ export function Header() {
         <Link href="/#contact" className="py-2 hover:underline">
           Contact
         </Link>
-        <a href={profile.resume} className="rounded-full bg-ink px-5 py-2 font-medium text-paper transition-colors hover:bg-green">
+        <a
+          href={profile.resume}
+          className="rounded-full bg-ink px-5 py-2 font-medium text-paper transition-colors hover:bg-green"
+        >
           Resume
         </a>
       </nav>
@@ -40,32 +53,34 @@ export function Header() {
 
 export function Contact({ className = "water water-floor", children }: { className?: string; children?: React.ReactNode }) {
   return (
-    <footer id="contact" className={className}>
+    <footer id="contact" className={`overflow-x-clip ${className}`}>
       <div className="gutter mx-auto max-w-[calc(1480px+7rem)] relative flex flex-col pt-16 md:pt-24 lg:min-h-[46rem] lg:pb-24">
-        <h2 className="text-[clamp(4.5rem,17vw,15rem)] lg:text-[clamp(4.5rem,14vw,15rem)] leading-[0.82] font-[780] tracking-[-0.05em]" style={{ fontStretch: "112%" }}>
-          Hire me.
-        </h2>
+        <HireMe />
         <p className="mt-8 max-w-[34ch] text-xl leading-snug" data-quiet>
           I can take a product from the database to the phone, and to the hardware if there is some.
         </p>
-        <a href={`mailto:${profile.email}`} className="text-link mt-6 self-start py-2 text-[clamp(1.15rem,2.4vw,2rem)] outline-offset-4" data-quiet>
+        <a
+          href={`mailto:${profile.email}`}
+          className="text-link mt-6 self-start py-2 text-[clamp(1.15rem,2.4vw,2rem)] outline-offset-4"
+          data-quiet
+        >
           {profile.email}
         </a>
         <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-2 text-lg" data-quiet>
-          <li><ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink></li>
-          <li><ExternalLink href={profile.github}>GitHub</ExternalLink></li>
-          <li><a href={profile.resume} className="text-link py-1.5">Resume (PDF)</a></li>
+          <li>
+            <ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink>
+          </li>
+          <li>
+            <ExternalLink href={profile.github}>GitHub</ExternalLink>
+          </li>
+          <li>
+            <a href={profile.resume} className="text-link py-1.5">
+              Resume (PDF)
+            </a>
+          </li>
         </ul>
         {children}
-        {/* Stands on the bottom edge and points at the words. */}
-        <img
-          src="/jezerwel-pointing.webp"
-          width={869}
-          height={1400}
-          alt="Jezerwel in sunglasses, a white shirt and a black tie, pointing at you with one hand and at the words Hire me with the other"
-          loading="lazy"
-          className="pointer-events-none mt-10 ml-auto h-auto w-[min(82%,24rem)] lg:absolute lg:right-[clamp(1.25rem,4vw,3.5rem)] lg:bottom-0 lg:mt-0 lg:h-[min(42rem,48vw)] lg:w-auto"
-        />
+        <FingerGun className="mt-10 ml-auto block w-[min(82%,24rem)] lg:absolute lg:right-[clamp(1.25rem,4vw,3.5rem)] lg:bottom-0 lg:mt-0 lg:h-[min(42rem,48vw)] lg:w-auto" />
       </div>
     </footer>
   );

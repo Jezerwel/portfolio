@@ -46,7 +46,10 @@ export function Contract() {
         ))}
       </div>
       <div className="min-w-0">
-        <ol key={runs} className="rounded-md bg-[#04201b] py-4 font-mono text-[13px] leading-relaxed text-[#e5eaea] sm:text-[15px]">
+        <ol
+          key={runs}
+          className="rounded-md bg-[#04201b] py-4 font-mono text-[13px] leading-relaxed text-[#e5eaea] sm:text-[15px]"
+        >
           {checks.map((code, i) => (
             <li
               key={code}

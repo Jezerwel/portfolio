@@ -26,6 +26,12 @@ projects.forEach(({ name, slug }, index) => {
   });
 });
 
+/** The boxes fall in when the page loads. Wait until the open one stands on the dock. */
+async function landed(page: Page) {
+  const box = page.locator(".box").first();
+  await expect.poll(() => box.evaluate((el: HTMLElement) => el.style.animationName + el.style.getPropertyValue("--lift"))).toBe("none");
+}
+
 test("arrow keys move along the shelf and Enter opens the case study", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: `Show ${projects[0].name}` }).focus();
@@ -46,6 +52,7 @@ test("arrow keys move along the shelf and Enter opens the case study", async ({ 
 test("a swipe moves one box without opening it", async ({ page, isMobile }) => {
   test.skip(!isMobile, "touch only");
   await page.goto("/");
+  await landed(page);
   const box = (await cover(page, projects[0].name).boundingBox())!;
   const touch = await page.context().newCDPSession(page);
   const y = box.y + box.height / 2;
@@ -94,11 +101,61 @@ test("the feeder runs its cycle and the pond moves until paused", async ({ page 
 test("reduced motion keeps the fish still and hides the feeder", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Feed the fish" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Feed the fish|Push me in/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Take the bait/ })).toHaveCount(0);
+  await expect(page.locator("[data-letter]")).toHaveCount(0);
   const picture = () => page.locator("canvas").evaluate((c: HTMLCanvasElement) => c.toDataURL());
   const before = await picture();
   await page.waitForTimeout(400);
   expect(await picture()).toBe(before);
+});
+
+test("the boxes land and the intro photo survives a trip into the pond", async ({ page }) => {
+  await page.goto("/");
+  await expectOpen(page, projects[0].name);
+  await landed(page);
+
+  const photo = page.getByAltText("Jezerwel Griño, smiling");
+  const home = await photo.boundingBox();
+  await page.getByRole("button", { name: "Push me in" }).click();
+  await expect(photo).toBeHidden();
+  await expect(photo).toBeVisible();
+  await expect.poll(() => photo.boundingBox(), { timeout: 10_000 }).toEqual(home);
+  await expect(page.locator("body > i")).toHaveCount(0);
+});
+
+test("the finger fires fish food and the letters stay one heading", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#contact").scrollIntoViewIfNeeded();
+  await expect(page.getByRole("heading", { name: "Hire me." })).toBeInViewport();
+  const letter = page.locator("[data-letter]").first();
+  await letter.click();
+  await page.getByRole("button", { name: "Fire fish food" }).click();
+  await expect
+    .poll(() =>
+      page.locator("canvas").evaluate((c: HTMLCanvasElement) => {
+        const { data } = c.getContext("2d")!.getImageData(0, 0, c.width, c.height);
+        for (let i = 0; i < data.length; i += 4) if (data[i] === 233 && data[i + 1] === 184 && data[i + 2] === 114) return true;
+        return false;
+      }),
+    )
+    .toBe(true);
+});
+
+test("tugging the bait opens the resume", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const bait = page.getByRole("link", { name: /Take the bait/ });
+  if (isMobile) return expect(bait).toHaveCount(0);
+  await page.locator("#contact").scrollIntoViewIfNeeded();
+  await expect(bait).toBeInViewport({ ratio: 1 });
+  await expect.poll(async () => { const a = await bait.boundingBox(); await page.waitForTimeout(150); const b = await bait.boundingBox(); return Math.abs(a!.y - b!.y); }).toBeLessThan(0.5);
+  const box = (await bait.boundingBox())!;
+  const opened = page.waitForEvent("popup");
+  await page.mouse.move(box.x + 20, box.y + 50);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 20, box.y + 190, { steps: 8 });
+  await page.mouse.up();
+  await opened;
 });
 
 test("the keyboard answers typing and touch", async ({ page, isMobile }) => {
