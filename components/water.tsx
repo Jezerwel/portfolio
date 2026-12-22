@@ -359,6 +359,7 @@ export function FeedButton() {
       <button
         type="button"
         className="text-link cursor-pointer py-2"
+        data-quiet
         onClick={() => {
           setPaused(!paused);
           window.dispatchEvent(new CustomEvent("pond:pause", { detail: !paused }));

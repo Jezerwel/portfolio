@@ -41,22 +41,31 @@ export function Header() {
 export function Contact({ className = "water water-floor", children }: { className?: string; children?: React.ReactNode }) {
   return (
     <footer id="contact" className={className}>
-      <div className="gutter mx-auto max-w-[calc(1480px+7rem)] py-16 md:py-24">
-        <h2 className="text-[clamp(4.5rem,17vw,17rem)] leading-[0.82] font-[780] tracking-[-0.05em]" style={{ fontStretch: "112%" }}>
+      <div className="gutter mx-auto max-w-[calc(1480px+7rem)] relative flex flex-col pt-16 md:pt-24 lg:min-h-[46rem] lg:pb-24">
+        <h2 className="text-[clamp(4.5rem,17vw,15rem)] lg:text-[clamp(4.5rem,14vw,15rem)] leading-[0.82] font-[780] tracking-[-0.05em]" style={{ fontStretch: "112%" }}>
           Hire me.
         </h2>
         <p className="mt-8 max-w-[34ch] text-xl leading-snug" data-quiet>
           I can take a product from the database to the phone, and to the hardware if there is some.
         </p>
-        <a href={`mailto:${profile.email}`} className="text-link mt-6 inline-block py-2 text-[clamp(1.15rem,2.4vw,2rem)] outline-offset-4">
+        <a href={`mailto:${profile.email}`} className="text-link mt-6 self-start py-2 text-[clamp(1.15rem,2.4vw,2rem)] outline-offset-4" data-quiet>
           {profile.email}
         </a>
-        <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-2 text-lg">
+        <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-2 text-lg" data-quiet>
           <li><ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink></li>
           <li><ExternalLink href={profile.github}>GitHub</ExternalLink></li>
           <li><a href={profile.resume} className="text-link py-1.5">Resume (PDF)</a></li>
         </ul>
         {children}
+        {/* Stands on the bottom edge and points at the words. */}
+        <img
+          src="/jezerwel-pointing.webp"
+          width={869}
+          height={1400}
+          alt="Jezerwel in sunglasses, a white shirt and a black tie, pointing at you with one hand and at the words Hire me with the other"
+          loading="lazy"
+          className="pointer-events-none mt-10 ml-auto h-auto w-[min(82%,24rem)] lg:absolute lg:right-[clamp(1.25rem,4vw,3.5rem)] lg:bottom-0 lg:mt-0 lg:h-[min(42rem,48vw)] lg:w-auto"
+        />
       </div>
     </footer>
   );

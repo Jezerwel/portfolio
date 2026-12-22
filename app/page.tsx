@@ -15,13 +15,16 @@ export default function Home() {
     <>
       <Header />
       <main>
-        <div className={`${wrap} grid w-full items-end gap-x-12 gap-y-4 pt-[2.5svh] pb-[5svh] lg:grid-cols-[1fr_20rem]`}>
+        <div className={`${wrap} grid w-full items-end gap-x-8 gap-y-4 pt-[2.5svh] pb-[5svh] lg:grid-cols-[1fr_22rem]`}>
           <h1 className="display text-[clamp(2.2rem,5vw,4.75rem)]">
             Jezerwel Griño builds web apps, mobile apps and one fish feeder.
           </h1>
-          <p className="text-lg leading-snug text-soft">
-            Full-stack developer in Iloilo City, Philippines. Software Engineering graduate and co-founder of Ganapps.
-          </p>
+          <div className="flex items-end gap-4">
+            <img src="/jezerwel.webp" width={320} height={400} alt="Jezerwel Griño, smiling" className="h-auto w-20 shrink-0 rounded-md" />
+            <p className="leading-snug text-pretty text-soft">
+              Full-stack developer in Iloilo City, Philippines. Software Engineering graduate and co-founder of Ganapps.
+            </p>
+          </div>
         </div>
         <Shelf projects={projects}>
           <section className={`${wrap} pt-[clamp(9rem,26svh,17rem)] pb-16 md:pb-24`} aria-labelledby="proof">
