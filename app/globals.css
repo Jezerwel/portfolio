@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --color-paper: #e5eaea;
+  --color-ink: #10191b;
+  --color-soft: #4a5759;
+  --color-line: #b9c3c3;
+  --color-green: #0d4a38;
+}
+
+@layer base {
+  html,
+  body {
+    background: #e5eaea;
+    color: #10191b;
+  }
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: #0d4a38;
+    color: #e5eaea;
+  }
+  :focus-visible {
+    outline: 3px solid #0d4a38;
+    outline-offset: 3px;
+  }
+}
+
+@utility display {
+  font-stretch: 88%;
+  font-weight: 640;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+@utility gutter {
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+@utility text-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* The shelf: every project is a box standing spine out. The open one turns
+   until its cover faces the visitor. Positions are plain CSS maths from three
+   numbers set per box (--i, --after, --open), so there is no animation loop. */
+.shelf {
+  --count: 8;
+  --h: min(45svh, 34vw, 480px);
+  --d: calc(var(--h) * 0.8);
+  --gap: 3px;
+  --room: min(100cqw, 1480px);
+  --ws: calc((var(--room) - var(--d) - var(--gap) * (var(--count) - 1)) / (var(--count) - 0.75));
+  --wide: calc(var(--d) + var(--ws) * 0.25);
+  --shift: 0px;
+  --nudge: calc(var(--h) * 0.085);
+  --turn-from: 62deg;
+  --turn-by: 24deg;
+  --ease: cubic-bezier(0.3, 0.9, 0.25, 1);
+  position: relative;
+  width: var(--room);
+  margin-inline: auto;
+  height: var(--h);
+  perspective: 1900px;
+  perspective-origin: 50% 42%;
+  touch-action: pan-y;
+}
+.shelf-frame {
+  container-type: inline-size;
+}
+.shelf-track,
+.box {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-style: preserve-3d;
+  transition: transform 0.95s var(--ease);
+}
+.shelf-track {
+  width: 100%;
+  height: 100%;
+  transform: translateX(var(--shift));
+  /* Open boxes sit behind this plane, so it must not catch their clicks. */
+  pointer-events: none;
+}
+.box {
+  --w: calc(var(--ws) + var(--open) * (var(--wide) - var(--ws)));
+  --x: calc(var(--i) * (var(--ws) + var(--gap)) + var(--after) * (var(--wide) - var(--ws)) + var(--w) / 2 - var(--open) * (1 - var(--i) / (var(--count) - 1)) * var(--nudge));
+  /* Boxes on the left turn less than those on the right, so the spine stays in view from the centre. */
+  --turn: calc(var(--turn-from) + var(--i) / (var(--count) - 1) * var(--turn-by));
+  /* The nearest corner of an open box stays level with the closed spines. */
+  --z: calc(
+    (1 - var(--open)) * var(--d) / -2 - var(--open) *
+      (var(--ws) / 2 * sin(var(--turn)) + var(--d) / 2 * cos(var(--turn)))
+  );
+  height: var(--h);
+  transform: translate3d(var(--x), var(--lift, 0px), var(--z)) rotateY(calc(var(--open) * -1 * var(--turn)));
+}
+.face {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--color);
+  color: var(--ink);
+  pointer-events: auto;
+  backface-visibility: hidden;
+}
+.face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--shade);
+  pointer-events: none;
+  transition: opacity 0.95s var(--ease);
+}
+.spine {
+  --shade: calc(var(--open) * 0.35);
+  left: calc(var(--ws) / -2);
+  width: var(--ws);
+  transform: translateZ(calc(var(--d) / 2));
+  padding-block: calc(var(--h) * 0.045);
+  cursor: pointer;
+  box-shadow: inset 1px 0 rgb(255 255 255 / 0.14), inset -1px 0 rgb(0 0 0 / 0.16);
+}
+.cover {
+  --shade: calc((1 - var(--open)) * 0.5);
+  left: calc(var(--d) / -2);
+  width: var(--d);
+  transform: rotateY(90deg) translateZ(calc(var(--ws) / 2));
+}
+.back {
+  --shade: 0.4;
+  left: calc(var(--d) / -2);
+  width: var(--d);
+  transform: rotateY(-90deg) translateZ(calc(var(--ws) / 2));
+  pointer-events: none;
+}
+.spine-kind {
+  opacity: calc(1 - var(--open));
+}
+.spine-name {
+  writing-mode: vertical-rl;
+  font-size: calc(var(--h) * 0.17);
+  font-stretch: var(--stretch);
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .box:has(.spine:hover) {
+    --lift: calc((1 - var(--open)) * -12px);
+  }
+}
+@media (max-width: 767px) {
+  .shelf {
+    --h: min(46svh, 100cqw);
+    --d: calc(var(--h) * 0.76);
+    --gap: 3px;
+    --ws: calc(var(--h) * 0.19);
+    --wide: calc(var(--d) + var(--ws) * 0.02);
+    --nudge: 0px;
+    --turn-from: 70deg;
+    --turn-by: 8deg;
+    --total: calc((var(--count) - 1) * (var(--ws) + var(--gap)) + var(--wide));
+    --shift: max(
+      min(0px, 50cqw - var(--active) * (var(--ws) + var(--gap)) - var(--wide) / 2),
+      100cqw - var(--total)
+    );
+  }
+  .spine-name {
+    font-size: calc(var(--h) * 0.125);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .box-in {
+    animation: box-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--i) * 55ms);
+  }
+  @keyframes box-in {
+    from {
+      transform: translate3d(calc(var(--x) + 12vw), 0, var(--z)) rotateY(calc(var(--open) * -1 * var(--turn)));
+      opacity: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .shelf-track,
+  .box,
+  .face::after {
+    transition: none;
+  }
+}
