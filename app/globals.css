@@ -2,11 +2,15 @@
 
 @theme inline {
   --font-sans: var(--font-archivo), system-ui, sans-serif;
+}
+/* Not inline, so the pond can turn the same names light on dark. */
+@theme {
   --color-paper: #e5eaea;
   --color-ink: #10191b;
   --color-soft: #4a5759;
   --color-line: #b9c3c3;
   --color-green: #0d4a38;
+  --color-feed: #e9b872;
 }
 
 @layer base {
@@ -24,7 +28,7 @@
     color: #e5eaea;
   }
   :focus-visible {
-    outline: 3px solid #0d4a38;
+    outline: 3px solid var(--color-ink);
     outline-offset: 3px;
   }
 }
@@ -50,12 +54,102 @@
   }
 }
 
+/* The pond. Everything inside reads light on dark. */
+.water {
+  --color-ink: #e9efec;
+  --color-soft: #b4d1c8;
+  --color-line: rgb(233 239 236 / 0.24);
+  --color-paper: #0d4a38;
+  color: var(--color-ink);
+}
+.water-deep {
+  background: linear-gradient(#185a4c, #11483d 1400px, #0a352e 60%, #05211c);
+}
+.water-floor {
+  background: #0a352e;
+}
+.dock {
+  height: 12px;
+  background: #10191b;
+}
+.feed-bar {
+  animation: feed-bar linear both;
+}
+@keyframes feed-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.keyboard {
+  container-type: inline-size;
+  border-radius: 1.6cqw;
+  background: #e9efe5;
+  box-shadow:
+    0 0.9cqw 0 #aab0a2,
+    0 2.4cqw 4cqw rgb(0 0 0 / 0.35);
+}
+.cap {
+  position: absolute;
+  padding: 0.18cqw;
+}
+.cap {
+  --cap: #f4f5ef;
+  background: var(--cap);
+  background-clip: content-box;
+  border-radius: 0.9cqw;
+  color: #26282a;
+  cursor: pointer;
+}
+.cap[data-tone="mod"] {
+  --cap: #b3b4a2;
+}
+.cap[data-tone="accent"] {
+  --cap: #83a390;
+}
+.cap > span {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  overflow: hidden;
+  font-size: 1.45cqw;
+  font-weight: 600;
+}
+
+.check {
+  border-left: 4px solid transparent;
+}
+.check[data-result="passed"] {
+  border-color: #7fd6a4;
+}
+.check[data-result="stopped"] {
+  border-color: #ff8a5c;
+  background: #ff8a5c;
+  color: #1c0a02;
+  font-weight: 700;
+}
+.check[data-result="idle"] {
+  opacity: 0.62;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .check:not([data-result="idle"]) {
+    animation: check 0.25s backwards;
+  }
+  @keyframes check {
+    from {
+      border-color: transparent;
+      background: transparent;
+      color: #e5eaea;
+    }
+  }
+}
+
 /* The shelf: every project is a box standing spine out. The open one turns
    until its cover faces the visitor. Positions are plain CSS maths from three
    numbers set per box (--i, --after, --open), so there is no animation loop. */
 .shelf {
   --count: 8;
-  --h: min(45svh, 34vw, 480px);
+  --h: min(38svh, 34vw, 460px);
   --d: calc(var(--h) * 0.8);
   --gap: 3px;
   --room: min(100cqw, 1480px);
@@ -165,7 +259,7 @@
 }
 @media (max-width: 767px) {
   .shelf {
-    --h: min(46svh, 100cqw);
+    --h: min(42svh, 96cqw);
     --d: calc(var(--h) * 0.76);
     --gap: 3px;
     --ws: calc(var(--h) * 0.19);

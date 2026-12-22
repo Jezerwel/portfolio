@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Contract } from "@/components/contract";
+import { Keyboard } from "@/components/keyboard";
 import { Arrow, Contact, ExternalLink, Header } from "@/components/ui";
 import { projects, type Shot } from "@/lib/projects";
 
@@ -75,6 +77,13 @@ export default async function CaseStudy({ params }: Props) {
             {project.note && <p className="mt-6 text-base text-soft">{project.note}</p>}
           </div>
         </div>
+
+        {(slug === "impact-80" || slug === "tippost") && (
+          <section className={`${wrap} pb-16`} aria-label="Try it">
+            <h2 className="mb-6 text-2xl font-semibold tracking-tight">{slug === "tippost" ? "Try to cheat the contract" : "Type something"}</h2>
+            {slug === "tippost" ? <Contract /> : <Keyboard />}
+          </section>
+        )}
 
         <div className={`${wrap} grid gap-10 pb-20`}>
           <div className="grid gap-x-8 gap-y-10 md:grid-cols-2">

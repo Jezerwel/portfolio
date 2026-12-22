@@ -23,14 +23,14 @@ export function Header() {
       <Link href="/" className="text-lg font-semibold tracking-tight">
         {profile.name}
       </Link>
-      <nav aria-label="Main" className="flex items-center gap-6">
+      <nav aria-label="Main" className="flex items-center gap-4 sm:gap-6">
         <Link href="/#experience" className="hidden py-2 hover:underline sm:block">
           Experience
         </Link>
         <Link href="/#contact" className="py-2 hover:underline">
           Contact
         </Link>
-        <a href={profile.resume} className="hidden rounded-full bg-ink px-5 py-2 font-medium text-paper transition-colors hover:bg-green sm:block">
+        <a href={profile.resume} className="rounded-full bg-ink px-5 py-2 font-medium text-paper transition-colors hover:bg-green">
           Resume
         </a>
       </nav>
@@ -38,19 +38,25 @@ export function Header() {
   );
 }
 
-export function Contact() {
+export function Contact({ className = "water water-floor", children }: { className?: string; children?: React.ReactNode }) {
   return (
-    <footer id="contact" className="bg-green text-paper">
+    <footer id="contact" className={className}>
       <div className="gutter mx-auto max-w-[calc(1480px+7rem)] py-16 md:py-24">
-        <h2 className="display text-[clamp(2.25rem,5.5vw,5rem)]">Have something to build?</h2>
-        <a href={`mailto:${profile.email}`} className="text-link mt-6 inline-block py-2 text-[clamp(1.15rem,2.4vw,2rem)] outline-offset-4 focus-visible:outline-paper">
+        <h2 className="text-[clamp(4.5rem,17vw,17rem)] leading-[0.82] font-[780] tracking-[-0.05em]" style={{ fontStretch: "112%" }}>
+          Hire me.
+        </h2>
+        <p className="mt-8 max-w-[34ch] text-xl leading-snug" data-quiet>
+          I can take a product from the database to the phone, and to the hardware if there is some.
+        </p>
+        <a href={`mailto:${profile.email}`} className="text-link mt-6 inline-block py-2 text-[clamp(1.15rem,2.4vw,2rem)] outline-offset-4">
           {profile.email}
         </a>
-        <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-2 text-lg [&_a]:focus-visible:outline-paper">
+        <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-2 text-lg">
           <li><ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink></li>
           <li><ExternalLink href={profile.github}>GitHub</ExternalLink></li>
           <li><a href={profile.resume} className="text-link py-1.5">Resume (PDF)</a></li>
         </ul>
+        {children}
       </div>
     </footer>
   );

@@ -66,6 +66,76 @@ test("reduced motion switches boxes without a transition", async ({ page }) => {
   expect(running).toBe(0);
 });
 
+test("the feeder runs its cycle and the pond moves until paused", async ({ page }) => {
+  await page.goto("/");
+  const pond = page.locator("canvas");
+  const picture = () => pond.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const pellets = () =>
+    pond.evaluate((c: HTMLCanvasElement) => {
+      const { data } = c.getContext("2d")!.getImageData(0, 0, c.width, c.height);
+      let n = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i] === 233 && data[i + 1] === 184 && data[i + 2] === 114) n++;
+      return n;
+    });
+  expect(await pellets()).toBe(0);
+  await page.getByRole("button", { name: "Feed the fish" }).first().click();
+  await expect(page.getByRole("button", { name: "Feeding" })).toBeVisible();
+  await expect.poll(pellets).toBeGreaterThan(20);
+  await expect(page.getByRole("button", { name: "Feed the fish" })).toHaveCount(2, { timeout: 10_000 });
+  await expect.poll(pellets, { timeout: 20_000 }).toBe(0);
+
+  await page.getByRole("button", { name: "Pause the fish" }).first().click();
+  await page.waitForTimeout(1000);
+  const before = await picture();
+  await page.waitForTimeout(300);
+  expect(await picture()).toBe(before);
+});
+
+test("reduced motion keeps the fish still and hides the feeder", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Feed the fish" })).toHaveCount(0);
+  const picture = () => page.locator("canvas").evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const before = await picture();
+  await page.waitForTimeout(400);
+  expect(await picture()).toBe(before);
+});
+
+test("the keyboard answers typing and touch", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const board = page.getByRole("group", { name: /Impact 80 keyboard/ });
+  await board.scrollIntoViewIfNeeded();
+  const key = board.locator('[data-key="KeyK"]');
+  if (isMobile) await key.tap();
+  else {
+    await board.focus();
+    const top = await page.evaluate(() => scrollY);
+    await page.keyboard.press("Space");
+    await expect(page.getByText("That was Space")).toBeVisible();
+    expect(await page.evaluate(() => scrollY)).toBe(top);
+    await page.keyboard.press("k");
+  }
+  await expect(page.getByText("That was K, wired to row 3, column 8")).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(board).not.toBeFocused();
+});
+
+test("the contract stops every cheat", async ({ page }) => {
+  await page.goto("/");
+  const result = page.getByRole("status");
+  const attempt = (name: string) => page.getByRole("button", { name }).click();
+  for (const [name, text] of [
+    ["Tip your own post", "CannotLikeOwnPost()"],
+    ["Tip Ana nothing", "ZeroAmount()"],
+    ["Tip a post that isn’t there", "PostNotFound(99)"],
+    ["Tip Ana’s post", "Ana got 0.0001 ETH"],
+    ["Tip Ana’s post", "AlreadyLiked(1)"],
+  ]) {
+    await attempt(name);
+    await expect(result).toContainText(text);
+  }
+});
+
 for (const path of ["/", ...projects.map((p) => `/work/${p.slug}`)]) {
   test(`${path} loads cleanly, fits the screen and links correctly`, async ({ page, request }) => {
     const problems: string[] = [];

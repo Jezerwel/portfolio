@@ -1,6 +1,6 @@
 # Portfolio
 
-The portfolio of Jezerwel Griño. The projects stand on a shelf as boxes. Choose one and it turns to show its cover.
+The portfolio of Jezerwel Griño. The projects stand on a dock as boxes. Choose one and it turns to show its cover. Below the dock is a pond whose fish follow you down the page, a keyboard you can type on and a contract you can try to cheat.
 
 Built with Next.js, TypeScript and Tailwind CSS, and exported as static pages.
 
@@ -16,7 +16,7 @@ npm run dev       # http://localhost:3000
 ## Change the content
 
 - `lib/projects.ts` holds the projects. Each entry adds a box to the shelf, a row in the list and a page at `/work/<slug>`. Put its images in `public/work`.
-- `lib/profile.ts` holds contact links, jobs, skills and awards.
+- `lib/profile.ts` holds contact links, the one-minute summary, jobs, skills and awards.
 - `public/jezerwel-grino-resume.pdf` is the resume download. This repository is public, so leave the phone number out of it.
 
 ## Test it

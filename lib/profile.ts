@@ -61,3 +61,31 @@ export const awards = [
   ["TOPCIT Level 2", "Test of Practical Competency in IT, Korea"],
   ["CPUGAD startup incubatee", "Kuray Innovations, FeedFrendz and BayloCentral"],
 ] as const;
+
+/** The short version for someone skimming. Every line links to its evidence. */
+export const proof = [
+  {
+    claim: "Shipped payment and billing features at an insurance platform.",
+    detail: "At Allutional I added switching between credit card and ACH. Every change went through QA, UAT and production release.",
+    href: "/#experience",
+    link: "See my experience",
+  },
+  {
+    claim: "Co-founded an events app for web, iOS and Android.",
+    detail: "Ganapps won the Mayor’s Innovation Cup, a startup competition in Iloilo City.",
+    href: "/work/ganapps",
+    link: "Read about Ganapps",
+  },
+  {
+    claim: "Cut a desktop app from 386 MB of memory to 60 MB.",
+    detail: "I rewrote my Impact 80 keyboard app from Electron to Rust. Measured in the tray with music sync on.",
+    href: "/work/impact-80",
+    link: "Read about Impact 80",
+  },
+  {
+    claim: "Connected a phone app to a machine in a fish pond.",
+    detail: "I built Floyd’s app and worked on the firmware inside the feeder. They talk over Bluetooth.",
+    href: "/work/floyd",
+    link: "Read about Floyd",
+  },
+];

@@ -1,11 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { type CSSProperties, type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, type PointerEvent, useMemo, useRef, useState } from "react";
 import type { Project } from "@/lib/projects";
 import { Arrow, ExternalLink } from "@/components/ui";
+import { FeedButton, Water } from "@/components/water";
 
-export function Shelf({ projects }: { projects: Project[] }) {
+/** Each fish wears one project's colours. The lighter one goes on the body so it shows in the water. */
+const light = (hex: string) => [1, 3, 5].reduce((sum, i, n) => sum + parseInt(hex.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][n], 0);
+
+export function Shelf({ projects, children }: { projects: Project[]; children: React.ReactNode }) {
+  const looks = useMemo(
+    () => projects.map(({ color, ink }) => (light(color) > light(ink) ? { body: color, mark: ink } : { body: ink, mark: color })),
+    [projects],
+  );
   const [active, setActive] = useState(0);
   const spines = useRef<(HTMLButtonElement | null)[]>([]);
   const startX = useRef<number | null>(null);
@@ -33,116 +41,123 @@ export function Shelf({ projects }: { projects: Project[] }) {
   }
 
   return (
-    <section id="work" aria-label="Projects">
-      <div className="shelf-frame gutter overflow-x-clip">
-        <div
-          className="shelf"
-          style={{ "--count": projects.length, "--active": active } as CSSProperties}
-          onKeyDown={onKeyDown}
-          onPointerDown={(event) => {
-            swiped.current = false;
-            startX.current = event.pointerType === "mouse" ? null : event.clientX;
-          }}
-          onPointerUp={onPointerUp}
-          onPointerCancel={() => (startX.current = null)}
-          onClickCapture={(event) => {
-            // A swipe that ends on a box should not also open it.
-            if (!swiped.current) return;
-            swiped.current = false;
-            event.preventDefault();
-            event.stopPropagation();
-          }}
-        >
-          <div className="shelf-track">
-            {projects.map((project, i) => {
-              const open = i === active;
-              return (
-                <div
-                  key={project.slug}
-                  className="box box-in"
-                  style={
-                    {
-                      "--i": i,
-                      "--open": open ? 1 : 0,
-                      "--after": i > active ? 1 : 0,
-                      "--color": project.color,
-                      "--ink": project.ink,
-                      "--stretch": `${project.spineWidth}%`,
-                    } as CSSProperties
-                  }
-                >
-                  <div className="face back" aria-hidden />
-                  <button
-                    ref={(node) => {
-                      spines.current[i] = node;
-                    }}
-                    type="button"
-                    className="face spine flex flex-col items-center justify-between"
-                    aria-pressed={open}
-                    aria-label={`Show ${project.name}`}
-                    onClick={() => setActive(i)}
+    <>
+      <section id="work" aria-label="Projects">
+        <div className="shelf-frame gutter overflow-x-clip">
+          <div
+            className="shelf"
+            style={{ "--count": projects.length, "--active": active } as CSSProperties}
+            onKeyDown={onKeyDown}
+            onPointerDown={(event) => {
+              swiped.current = false;
+              startX.current = event.pointerType === "mouse" ? null : event.clientX;
+            }}
+            onPointerUp={onPointerUp}
+            onPointerCancel={() => (startX.current = null)}
+            onClickCapture={(event) => {
+              // A swipe that ends on a box should not also open it.
+              if (!swiped.current) return;
+              swiped.current = false;
+              event.preventDefault();
+              event.stopPropagation();
+            }}
+          >
+            <div className="shelf-track">
+              {projects.map((project, i) => {
+                const open = i === active;
+                return (
+                  <div
+                    key={project.slug}
+                    className="box box-in"
+                    style={
+                      {
+                        "--i": i,
+                        "--open": open ? 1 : 0,
+                        "--after": i > active ? 1 : 0,
+                        "--color": project.color,
+                        "--ink": project.ink,
+                        "--stretch": `${project.spineWidth}%`,
+                      } as CSSProperties
+                    }
                   >
-                    <span className="spine-name">{project.name}</span>
-                    <span className="spine-kind hidden px-2 text-center text-[13px] leading-tight font-medium lg:block">
-                      {project.kind}
-                    </span>
-                  </button>
-                  <Link
-                    href={`/work/${project.slug}`}
-                    className="face cover block"
-                    inert={!open}
-                    aria-label={`${project.name} case study`}
-                    draggable={false}
-                  >
-                    <Cover project={project} eager={i === 0} />
-                  </Link>
-                </div>
-              );
-            })}
+                    <div className="face back" aria-hidden />
+                    <button
+                      ref={(node) => {
+                        spines.current[i] = node;
+                      }}
+                      type="button"
+                      className="face spine flex flex-col items-center justify-between"
+                      aria-pressed={open}
+                      aria-label={`Show ${project.name}`}
+                      onClick={() => setActive(i)}
+                    >
+                      <span className="spine-name">{project.name}</span>
+                      <span className="spine-kind hidden px-2 text-center text-[13px] leading-tight font-medium lg:block">
+                        {project.kind}
+                      </span>
+                    </button>
+                    <Link
+                      href={`/work/${project.slug}`}
+                      className="face cover block"
+                      inert={!open}
+                      aria-label={`${project.name} case study`}
+                      draggable={false}
+                    >
+                      <Cover project={project} eager={i === 0} />
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>
-      <div className="border-t border-ink" />
-
-      <div className="gutter mx-auto grid max-w-[calc(1480px+7rem)] grid-cols-[1fr_auto] items-start gap-x-8 pt-5 pb-8">
-        <div className="grid">
-          {projects.map((project, i) => (
-            <div
-              key={project.slug}
-              data-caption={i === active ? "shown" : "hidden"}
-              className="col-start-1 row-start-1 grid content-start gap-x-10 gap-y-3 data-[caption=hidden]:invisible lg:grid-cols-[minmax(14rem,1fr)_minmax(0,2fr)_auto]"
-            >
-              <div>
-                <h2 className="text-2xl font-semibold tracking-tight">{project.name}</h2>
-                <p className="text-soft">{project.role}</p>
+        <div className="dock" />
+      </section>
+      <Water looks={looks}>
+        <div className="gutter mx-auto grid max-w-[calc(1480px+7rem)] grid-cols-[1fr_auto] items-start gap-x-8 pt-14">
+          <div className="grid" data-quiet>
+            {projects.map((project, i) => (
+              <div
+                key={project.slug}
+                data-caption={i === active ? "shown" : "hidden"}
+                className="col-start-1 row-start-1 grid content-start gap-x-10 gap-y-3 data-[caption=hidden]:invisible lg:grid-cols-[minmax(14rem,1fr)_minmax(0,2fr)_auto]"
+              >
+                <div>
+                  <h2 className="text-2xl font-semibold tracking-tight">{project.name}</h2>
+                  <p className="text-soft">{project.role}</p>
+                </div>
+                <p className="max-w-[52ch] text-lg leading-snug">{project.summary}</p>
+                <div className="flex flex-wrap gap-x-6 gap-y-1 lg:flex-col">
+                  <Link href={`/work/${project.slug}`} className="text-link py-1.5 font-semibold">
+                    Read the case study
+                  </Link>
+                  {project.links.slice(0, 1).map((link) => (
+                    <ExternalLink key={link.href} href={link.href}>
+                      {link.label}
+                    </ExternalLink>
+                  ))}
+                </div>
               </div>
-              <p className="max-w-[52ch] text-lg leading-snug">{project.summary}</p>
-              <div className="flex flex-wrap gap-x-6 gap-y-1 lg:flex-col">
-                <Link href={`/work/${project.slug}`} className="text-link py-1.5 font-semibold">
-                  Read the case study
-                </Link>
-                {project.links.slice(0, 1).map((link) => (
-                  <ExternalLink key={link.href} href={link.href}>
-                    {link.label}
-                  </ExternalLink>
-                ))}
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <ShelfButton label="Previous project" disabled={active === 0} onClick={() => step(-1)}>
+              <Arrow className="rotate-180" />
+            </ShelfButton>
+            <ShelfButton label="Next project" disabled={active === last} onClick={() => step(1)}>
+              <Arrow />
+            </ShelfButton>
+          </div>
+          <p className="sr-only" aria-live="polite">
+            {projects[active].name}, {projects[active].kind}
+          </p>
+          <div className="col-span-full mt-6">
+            <FeedButton />
+          </div>
         </div>
-        <div className="flex gap-2">
-          <ShelfButton label="Previous project" disabled={active === 0} onClick={() => step(-1)}>
-            <Arrow className="rotate-180" />
-          </ShelfButton>
-          <ShelfButton label="Next project" disabled={active === last} onClick={() => step(1)}>
-            <Arrow />
-          </ShelfButton>
-        </div>
-        <p className="sr-only" aria-live="polite">
-          {projects[active].name}, {projects[active].kind}
-        </p>
-      </div>
-    </section>
+        {children}
+      </Water>
+    </>
   );
 }
 
