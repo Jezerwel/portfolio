@@ -47,7 +47,7 @@ export const jobs = [
 ];
 
 export const skills = [
-  ["Languages", "TypeScript, JavaScript, SQL, Python, Java, C#, C++ (Arduino), Solidity, HTML, CSS"],
+  ["Languages", "TypeScript, JavaScript, SQL, Python, Java, C#, C++ (Arduino), Rust, Solidity, HTML, CSS"],
   ["Frontend and mobile", "React, Next.js, React Native, Expo, Capacitor, Electron, Tailwind CSS, Vite"],
   ["Backend and data", "Node.js, Express, NestJS, REST APIs, PostgreSQL, SQLite, Prisma, Drizzle, Supabase, Firebase, Turso"],
   ["Testing and DevOps", "Vitest, Jest, Playwright, Selenium, Git, GitHub Actions, Docker, Vercel"],
