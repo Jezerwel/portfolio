@@ -61,10 +61,6 @@ export default function Home() {
                 <Row key={project.slug} project={project} i={i} />
               ))}
             </ol>
-            <p className="mt-20 max-w-[60ch] text-lg leading-normal text-soft md:mt-28 lg:ml-[calc(var(--slot)+4rem)]" data-quiet>
-              There is a ninth: a wedding site where guests reply and edit their answer, with an owner dashboard and CSV export. It
-              is private client work, so it gets no letter.
-            </p>
           </section>
 
           <section className={`${wrap} py-16 md:py-24`} aria-labelledby="proof">
