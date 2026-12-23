@@ -162,13 +162,13 @@ test("the Hire me letters never cover the section above and always land", async 
     look();
   });
   const go = (selector: string) => page.locator(selector).evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
-  await go("section:has(> div > h2:text-is('Skills'))");
+  await go("section:has(> h2:text-is('Skills'))");
   await page.waitForTimeout(500);
   await expect(letters.first()).toBeHidden();
   // Leave halfway through the fall, then come back.
   await go("#contact");
   await page.waitForTimeout(250);
-  await go("section:has(> div > h2:text-is('Skills'))");
+  await go("section:has(> h2:text-is('Skills'))");
   await page.waitForTimeout(300);
   await go("#contact");
   await expect
@@ -228,6 +228,26 @@ test("Floyd stays still under reduced motion, with every caption showing", async
   await feeder.scrollIntoViewIfNeeded();
   await expect(feeder).toHaveAttribute("data-state", "ready", { timeout: 15_000 });
   await expect(feeder.getByRole("heading", { level: 3 })).toHaveCount(4);
+});
+
+test("the first screen stays readable while the boxes fall", async ({ page }) => {
+  await page.goto("/");
+  const title = page.getByRole("heading", { level: 1 });
+  for (let i = 0; i < 12; i++) {
+    const clear = await title.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return [0.1, 0.5, 0.9].every((y) => el.contains(document.elementFromPoint(r.x + 30, r.y + r.height * y)));
+    });
+    expect(clear).toBe(true);
+    await page.waitForTimeout(60);
+  }
+});
+
+test("large text on a small phone does not push the page sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/");
+  await page.addStyleTag({ content: "html { font-size: 20px }" });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
 test("tugging the bait opens the resume", async ({ page, isMobile }) => {

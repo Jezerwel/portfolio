@@ -18,13 +18,13 @@ export default function Home() {
       <Header />
       <Bait />
       <main>
-        <div className={`${wrap} grid w-full items-end gap-x-8 gap-y-4 pt-[2.5svh] pb-[5svh] lg:grid-cols-[1fr_22rem]`}>
+        <div className={`${wrap} grid w-full items-end gap-x-14 gap-y-4 pt-[2.5svh] pb-[5svh] lg:grid-cols-[1fr_22rem]`}>
           <h1 className="display text-[clamp(2.2rem,5vw,4.75rem)]">
-            Jezerwel Griño builds web apps, mobile apps and one fish feeder.
+            Jezerwel Griño builds apps and one fish feeder.
           </h1>
           <Headshot>
             <p className="leading-snug text-pretty text-soft">
-              Full-stack developer in Iloilo City, Philippines. Software Engineering graduate and co-founder of Ganapps.
+              Full-stack web and mobile developer in Iloilo City, Philippines. Software Engineering graduate and co-founder of Ganapps.
             </p>
           </Headshot>
         </div>
@@ -33,16 +33,13 @@ export default function Home() {
             <h2 id="proof" className={heading} data-quiet>
               If you only have a minute
             </h2>
-            <ul className="mt-8 border-t border-line" data-quiet>
+            <ul className="mt-12 grid gap-x-20 gap-y-14 md:mt-16 md:grid-cols-2 md:gap-y-20" data-quiet>
               {proof.map(({ claim, detail, href, link }) => (
-                <li
-                  key={claim}
-                  className="grid gap-x-12 gap-y-2 border-b border-line py-6 lg:grid-cols-[3fr_2fr] lg:items-baseline"
-                >
-                  <p className="max-w-[26ch] text-[clamp(1.5rem,2.6vw,2.35rem)] leading-[1.08] font-semibold tracking-[-0.025em]">
+                <li key={claim}>
+                  <p className="max-w-[20ch] text-[clamp(1.75rem,3.3vw,3.1rem)] leading-[1.05] font-semibold tracking-[-0.02em] text-balance">
                     {claim}
                   </p>
-                  <p className="leading-relaxed text-soft">
+                  <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-soft">
                     {detail}{" "}
                     <Link href={href} className="text-link text-ink">
                       {link}
@@ -51,7 +48,7 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-14 flex flex-wrap gap-3">
               <a
                 href={`mailto:${profile.email}`}
                 className="rounded-full bg-ink px-6 py-3 font-semibold text-paper transition-colors hover:bg-white"
@@ -114,26 +111,30 @@ export default function Home() {
             <h2 id="index" className={heading} data-quiet>
               All projects
             </h2>
-            <ul className="mt-8 border-t border-line" data-quiet>
+            {/* The shelf's boxes again, lying flat in a pile on the way down. */}
+            <ul className="pile mt-10">
               {projects.map((project) => (
-                <li key={project.slug} className="border-b border-line">
+                <li key={project.slug}>
                   <Link
                     href={`/work/${project.slug}`}
-                    className="group grid gap-x-8 gap-y-1 py-4 md:grid-cols-[14rem_1fr_minmax(0,22rem)] md:items-baseline"
+                    className="pile-box"
+                    style={{ background: project.color, color: project.ink }}
                   >
-                    <span className="text-xl font-semibold tracking-tight group-hover:underline">{project.name}</span>
-                    <span className="leading-snug">{project.summary}</span>
-                    <span className="text-soft">{project.stack.slice(0, 4).join(", ")}</span>
+                    <span className="pile-name" style={{ fontStretch: `${project.spineWidth}%` }}>
+                      {project.name}
+                    </span>
+                    <span className="max-w-[46ch] leading-snug">{project.summary}</span>
                   </Link>
                 </li>
               ))}
-              <li className="grid gap-x-8 gap-y-1 border-b border-line py-4 md:grid-cols-[14rem_1fr_minmax(0,22rem)] md:items-baseline">
-                <span className="text-xl font-semibold tracking-tight">Wedding RSVP site</span>
-                <span className="leading-snug">
-                  An invitation site where guests reply and edit their answer, with an owner dashboard and CSV export. Private
-                  client work.
-                </span>
-                <span className="text-soft">Next.js, React, Turso, Drizzle</span>
+              <li>
+                <div className="pile-box bg-[#e9efec] text-[#10191b]">
+                  <span className="pile-name">Wedding RSVP</span>
+                  <span className="max-w-[46ch] leading-snug">
+                    An invitation site where guests reply and edit their answer, with an owner dashboard and CSV export. Private
+                    client work.
+                  </span>
+                </div>
               </li>
             </ul>
           </section>
@@ -142,21 +143,20 @@ export default function Home() {
             <h2 className={heading} data-quiet>
               Experience
             </h2>
-            <div className="mt-8 border-t border-line" data-quiet>
+            <div className="mt-12 grid gap-20 md:mt-16" data-quiet>
               {jobs.map((job) => (
-                <div key={job.company} className="grid gap-x-8 gap-y-6 border-b border-line py-8 md:grid-cols-[14rem_1fr]">
+                <div key={job.company} className="grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_2fr]">
                   <div>
-                    <h3 className="text-xl font-semibold tracking-tight">{job.company}</h3>
-                    {job.about && <p className="text-soft">{job.about}</p>}
+                    <h3 className="text-[clamp(1.75rem,3.3vw,3.1rem)] leading-none font-semibold tracking-[-0.02em]">{job.company}</h3>
+                    {job.about && <p className="mt-3 text-lg text-soft">{job.about}</p>}
                   </div>
-                  <div className="grid gap-8">
+                  <div className="grid gap-12">
                     {job.roles.map((role) => (
-                      <div key={role.title} className="grid gap-x-8 gap-y-3 lg:grid-cols-[14rem_1fr]">
-                        <div>
-                          <h4 className="font-semibold">{role.title}</h4>
-                          <p className="text-soft">{role.dates}</p>
-                        </div>
-                        <ul className="grid max-w-[65ch] gap-3 leading-relaxed">
+                      <div key={role.title}>
+                        <h4 className="text-xl font-semibold">
+                          {role.title} <span className="font-normal text-soft">{role.dates}</span>
+                        </h4>
+                        <ul className="mt-4 grid max-w-[62ch] gap-3 text-lg leading-relaxed">
                           {role.points.map((point) => (
                             <li key={point}>{point}</li>
                           ))}
@@ -169,37 +169,40 @@ export default function Home() {
             </div>
           </section>
 
-          <section className={`${wrap} grid gap-x-16 gap-y-16 pb-20 md:pb-28 lg:grid-cols-[3fr_2fr]`}>
-            <div>
-              <h2 className={heading} data-quiet>
-                Skills
-              </h2>
-              <dl className="mt-8 border-t border-line" data-quiet>
-                {skills.map(([label, list]) => (
-                  <div key={label} className="grid gap-x-8 gap-y-1 border-b border-line py-4 sm:grid-cols-[12rem_1fr]">
-                    <dt className="font-semibold">{label}</dt>
-                    <dd className="leading-relaxed">{list}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-            <div>
-              <h2 className={heading} data-quiet>
-                Education and awards
-              </h2>
-              <ul className="mt-8 border-t border-line" data-quiet>
-                <li className="border-b border-line py-4">
-                  <p className="font-semibold">B.S. in Software Engineering, Cum Laude</p>
-                  <p className="text-soft">Central Philippine University, August 2026. GWA 1.53, where 1.00 is the highest.</p>
-                </li>
+          <section className={`${wrap} py-16 md:py-24`}>
+            <h2 className={heading} data-quiet>
+              Education and awards
+            </h2>
+            <div className="mt-12 grid gap-x-16 gap-y-12 md:mt-16 lg:grid-cols-[1fr_2fr]" data-quiet>
+              <div>
+                <p className="text-2xl leading-tight font-semibold tracking-tight">B.S. in Software Engineering, Cum Laude</p>
+                <p className="mt-3 max-w-[34ch] text-lg leading-relaxed text-soft">
+                  Central Philippine University, August 2026. GWA 1.53, where 1.00 is the highest.
+                </p>
+              </div>
+              <ul className="grid gap-x-16 gap-y-10 sm:grid-cols-2">
                 {awards.map(([title, detail]) => (
-                  <li key={title} className="border-b border-line py-4">
-                    <p className="font-semibold">{title}</p>
-                    <p className="text-soft">{detail}</p>
+                  <li key={title}>
+                    <p className="text-2xl leading-tight font-semibold tracking-tight">{title}</p>
+                    <p className="mt-2 max-w-[34ch] text-lg leading-snug text-soft">{detail}</p>
                   </li>
                 ))}
               </ul>
             </div>
+          </section>
+
+          <section className={`${wrap} pt-8 pb-20 md:pb-28`}>
+            <h2 className={heading} data-quiet>
+              Skills
+            </h2>
+            <dl className="mt-10 grid max-w-[74rem] gap-6" data-quiet>
+              {skills.map(([label, list]) => (
+                <div key={label} className="text-xl leading-relaxed text-pretty">
+                  <dt className="inline font-semibold">{label}: </dt>
+                  <dd className="inline text-soft">{list}</dd>
+                </div>
+              ))}
+            </dl>
           </section>
           <Contact className="">
             <div className="mt-12">

@@ -37,14 +37,6 @@ const phone = (name: string, alt: string, caption?: string): Shot => ({
   caption,
 });
 
-const render = (name: string, alt: string, caption?: string): Shot => ({
-  src: `/work/${name}.webp`,
-  width: 1200,
-  height: 900,
-  alt,
-  caption,
-});
-
 /** The shelf shows these in order. Add an entry to add a project. */
 export const projects: Project[] = [
   {
@@ -129,8 +121,6 @@ export const projects: Project[] = [
       "42 unit tests, plus browser checks in Playwright",
     ],
     shots: [
-      render("floyd-iso", "3D model of the feeder: a steel drum on a four-legged frame", "The engineering model for the next feeder. It has not been built yet."),
-      render("floyd-section", "Cutaway of the feeder showing the hopper, auger and electronics", "A cutaway shows the hopper, the auger and the electronics bay."),
       phone("floyd-dashboard", "Dashboard showing both motors running forward", "Dashboard"),
       phone("floyd-schedule", "Schedule screen with morning, noon and evening feeds", "Schedule"),
       phone("floyd-controls", "Controls screen with a large stop button and speed dial", "Controls"),

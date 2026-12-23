@@ -491,7 +491,7 @@ const cycle = [
   { text: "Clearing the auger", ms: 500 },
 ];
 
-export function FeedButton() {
+export function FeedButton({ quiet = false }: { quiet?: boolean }) {
   const [phase, setPhase] = useState(-1);
   const [paused, setPaused] = useState(false);
 
@@ -511,7 +511,9 @@ export function FeedButton() {
         type="button"
         disabled={phase >= 0 || paused}
         onClick={() => setPhase(0)}
-        className="relative min-w-44 cursor-pointer overflow-hidden rounded-full bg-feed px-6 py-3 font-semibold text-[#10191b] transition-colors hover:bg-[#f6cf93] disabled:cursor-default disabled:hover:bg-feed"
+        className={`relative min-w-44 cursor-pointer overflow-hidden rounded-full px-6 py-3 font-semibold transition-colors disabled:cursor-default ${
+          quiet ? "border border-ink enabled:hover:bg-ink enabled:hover:text-paper" : "bg-feed text-[#10191b] enabled:hover:bg-[#f6cf93]"
+        }`}
       >
         {phase >= 0 && (
           <span

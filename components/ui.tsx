@@ -29,8 +29,8 @@ export function ExternalLink({ href, children }: { href: string; children: React
 
 export function Header() {
   return (
-    <header className="gutter mx-auto flex h-16 w-full max-w-[calc(1480px+7rem)] items-center justify-between gap-6">
-      <Link href="/" className="text-lg font-semibold tracking-tight">
+    <header className="gutter mx-auto flex min-h-16 w-full max-w-[calc(1480px+7rem)] flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
+      <Link href="/" className="text-lg font-semibold whitespace-nowrap">
         {profile.name}
       </Link>
       <nav aria-label="Main" className="flex items-center gap-4 sm:gap-6">

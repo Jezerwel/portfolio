@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Contract } from "@/components/contract";
 import { Feeder } from "@/components/feeder";
 import { Keyboard } from "@/components/keyboard";
-import { Arrow, Contact, ExternalLink, Header } from "@/components/ui";
+import { Contact, ExternalLink, Header } from "@/components/ui";
 import { projects, type Shot } from "@/lib/projects";
 
 export const dynamicParams = false;
@@ -37,9 +37,8 @@ export default async function CaseStudy({ params }: Props) {
       <main>
         <div style={{ background: project.color, color: project.ink }}>
           <div className={`${wrap} pt-10 pb-10 md:pt-16`}>
-            <p className="text-lg">{project.kind}</p>
             <h1
-              className="mt-2 text-[clamp(3.25rem,13vw,12rem)] leading-[0.86] font-bold tracking-[-0.045em]"
+              className="text-[clamp(3.25rem,13vw,12rem)] leading-[0.86] font-bold tracking-[-0.03em]"
               style={{ fontStretch: "88%" }}
             >
               {project.name}
@@ -70,9 +69,9 @@ export default async function CaseStudy({ params }: Props) {
           <div className="max-w-[62ch] text-lg leading-relaxed">
             <p>{project.about}</p>
             <h2 className="mt-10 text-2xl font-semibold tracking-tight">What I worked on</h2>
-            <ul className="mt-3 border-t border-line">
+            <ul className="mt-4 grid list-disc gap-3 pl-5 marker:text-soft">
               {project.built.map((item) => (
-                <li key={item} className="border-b border-line py-3">{item}</li>
+                <li key={item}>{item}</li>
               ))}
             </ul>
             {project.note && <p className="mt-6 text-base text-soft">{project.note}</p>}
@@ -113,11 +112,7 @@ export default async function CaseStudy({ params }: Props) {
 
         <Link href={`/work/${next.slug}`} className="block" style={{ background: next.color, color: next.ink }}>
           <span className={`${wrap} flex items-center justify-between gap-6 py-10`}>
-            <span>
-              <span className="block">Next project</span>
-              <span className="block text-[clamp(2rem,5vw,4rem)] leading-tight font-bold tracking-[-0.035em]">{next.name}</span>
-            </span>
-            <Arrow className="size-8 shrink-0" />
+            <span className="text-[clamp(1.75rem,5vw,4rem)] leading-tight font-bold tracking-[-0.025em]">Next project: {next.name}</span>
           </span>
         </Link>
       </main>

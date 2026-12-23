@@ -58,10 +58,10 @@ export function useShelfDrop(shelf: RefObject<HTMLElement | null>) {
       gsap.set(boxes, { transition: "none" });
       const tl = gsap.timeline({ onComplete: () => gsap.set(boxes, { clearProps: "--lift,transition" }) });
       boxes.forEach((box, i) => {
-        const at = i * 0.09 + (i % 3) * 0.05;
-        tl.fromTo(box, { "--lift": `-${innerHeight * 0.95}px` }, { "--lift": "0px", duration: 1.15, ease: "bounce.out" }, at);
-        tl.call(() => tell("splash", { x: middle(box).x, force: 5 }), [], at + 1.15 / 2.75);
-        if (dock) tl.fromTo(dock, { y: 0 }, { y: 5, duration: 0.05, yoyo: true, repeat: 1 }, at + 1.15 / 2.75);
+        const at = i * 0.05 + (i % 3) * 0.03;
+        tl.fromTo(box, { "--lift": `-${box.offsetHeight * 1.15}px` }, { "--lift": "0px", duration: 0.9, ease: "bounce.out" }, at);
+        tl.call(() => tell("splash", { x: middle(box).x, force: 5 }), [], at + 0.9 / 2.75);
+        if (dock) tl.fromTo(dock, { y: 0 }, { y: 5, duration: 0.05, yoyo: true, repeat: 1 }, at + 0.9 / 2.75);
       });
     },
     { scope: shelf },
@@ -123,7 +123,7 @@ export function Headshot({ children }: { children: React.ReactNode }) {
   });
 
   return (
-    <div ref={root} className="flex items-end gap-4">
+    <div ref={root} className="flex flex-wrap items-end gap-4 sm:flex-nowrap">
       <img
         ref={photo}
         src="/jezerwel.webp"
@@ -133,9 +133,9 @@ export function Headshot({ children }: { children: React.ReactNode }) {
         onClick={push}
         className="h-auto w-20 shrink-0 cursor-pointer rounded-md motion-reduce:cursor-auto"
       />
-      <div>
+      <div className="min-w-[11rem] flex-1">
         {children}
-        <button type="button" onClick={push} className="text-link cursor-pointer py-1 font-semibold motion-reduce:hidden">
+        <button type="button" onClick={push} className="text-link -mb-2 min-h-11 cursor-pointer pr-4 font-semibold motion-reduce:hidden">
           Push me in
         </button>
       </div>
@@ -295,7 +295,7 @@ export function Bait() {
             end: "bottom bottom",
             scrub: 1.2,
             invalidateOnRefresh: true,
-            onUpdate: (self) => swing(gsap.utils.clamp(-14, 14, self.getVelocity() / -160)),
+            onUpdate: (self) => swing(gsap.utils.clamp(-5, 5, self.getVelocity() / -400)),
           },
         },
       );

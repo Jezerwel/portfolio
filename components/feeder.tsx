@@ -119,7 +119,7 @@ export function Feeder({ children }: { children: ReactNode }) {
           <ol className="feeder-steps" data-quiet>
             {steps.map(([title, text], i) => (
               <li key={title} data-on={i === step || undefined}>
-                <h3 className="text-2xl font-semibold tracking-tight">{title}</h3>
+                <h3 className="text-3xl font-semibold tracking-tight">{title}</h3>
                 <p className="mt-2 text-lg leading-snug text-pretty">{text}</p>
               </li>
             ))}

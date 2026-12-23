@@ -118,20 +118,20 @@ export function Shelf({ projects, children }: { projects: Project[]; children: R
         <div className="dock" />
       </section>
       <Water looks={looks}>
-        <div className="gutter mx-auto grid max-w-[calc(1480px+7rem)] grid-cols-[1fr_auto] items-start gap-x-8 pt-14">
+        <div className="gutter mx-auto grid max-w-[calc(1480px+7rem)] grid-cols-[minmax(0,1fr)_auto] items-start gap-x-8 pt-12">
           <div className="grid" data-quiet>
             {projects.map((project, i) => (
               <div
                 key={project.slug}
                 data-caption={i === active ? "shown" : "hidden"}
-                className="col-start-1 row-start-1 grid content-start gap-x-10 gap-y-3 data-[caption=hidden]:invisible lg:grid-cols-[minmax(14rem,1fr)_minmax(0,2fr)_auto]"
+                className="col-start-1 row-start-1 grid min-w-0 content-start gap-y-2 data-[caption=hidden]:invisible"
               >
-                <div>
+                <div className="flex flex-wrap items-baseline gap-x-4">
                   <h2 className="text-2xl font-semibold tracking-tight">{project.name}</h2>
                   <p className="text-soft">{project.role}</p>
                 </div>
-                <p className="max-w-[52ch] text-lg leading-snug">{project.summary}</p>
-                <div className="flex flex-wrap gap-x-6 gap-y-1 lg:flex-col">
+                <p className="max-w-[60ch] text-lg leading-snug">{project.summary}</p>
+                <div className="flex flex-wrap gap-x-6 gap-y-1">
                   <Link href={`/work/${project.slug}`} className="text-link py-1.5 font-semibold">
                     Read the case study
                   </Link>
@@ -144,7 +144,7 @@ export function Shelf({ projects, children }: { projects: Project[]; children: R
               </div>
             ))}
           </div>
-          <div className="flex gap-2">
+          <div className="col-start-2 row-start-1 flex justify-end gap-2">
             <ShelfButton label="Previous project" disabled={active === 0} onClick={() => step(-1)}>
               <Arrow className="rotate-180" />
             </ShelfButton>
@@ -155,8 +155,8 @@ export function Shelf({ projects, children }: { projects: Project[]; children: R
           <p className="sr-only" aria-live="polite">
             {projects[active].name}, {projects[active].kind}
           </p>
-          <div className="col-span-full mt-6">
-            <FeedButton />
+          <div className="col-span-full mt-4 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:mt-16">
+            <FeedButton quiet />
           </div>
         </div>
         {children}
