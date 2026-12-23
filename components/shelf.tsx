@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useMemo, useRef, useState } from "react";
 import type { Project } from "@/lib/projects";
-import { Arrow, ExternalLink } from "@/components/ui";
+import { Arrow, ExternalLink, RoundButton } from "@/components/ui";
 import { useShelfDrop } from "@/components/play";
 import { FeedButton, Water } from "@/components/water";
 
@@ -29,7 +29,9 @@ export function Shelf({ projects, children }: { projects: Project[]; children: R
     const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
     if (!by) return;
     event.preventDefault();
-    const next = Math.min(last, Math.max(0, active + by));
+    shelf.current!.dataset.keys = "";
+    const focused = spines.current.indexOf(document.activeElement as HTMLButtonElement);
+    const next = Math.min(last, Math.max(0, (focused < 0 ? active : focused) + by));
     setActive(next);
     spines.current[next]?.focus({ preventScroll: true });
   }
@@ -54,6 +56,7 @@ export function Shelf({ projects, children }: { projects: Project[]; children: R
             onKeyDown={onKeyDown}
             onPointerDown={(event) => {
               swiped.current = false;
+              delete event.currentTarget.dataset.keys;
               startX.current = event.pointerType === "mouse" ? null : event.clientX;
             }}
             onPointerUp={onPointerUp}
@@ -96,7 +99,7 @@ export function Shelf({ projects, children }: { projects: Project[]; children: R
                       onClick={() => setActive(i)}
                     >
                       <span className="spine-name">{project.name}</span>
-                      <span className="spine-kind hidden px-2 text-center text-[13px] leading-tight font-medium lg:block">
+                      <span aria-hidden className="spine-kind hidden px-2 text-center text-[13px] leading-tight font-medium lg:block">
                         {project.kind}
                       </span>
                     </button>
@@ -119,20 +122,20 @@ export function Shelf({ projects, children }: { projects: Project[]; children: R
       </section>
       <Water looks={looks}>
         <div className="gutter mx-auto grid max-w-[calc(1480px+7rem)] grid-cols-[minmax(0,1fr)_auto] items-start gap-x-8 pt-12">
-          <div className="grid" data-quiet>
+          <div className="col-span-full row-start-1 grid lg:col-span-1" data-quiet>
             {projects.map((project, i) => (
               <div
                 key={project.slug}
                 data-caption={i === active ? "shown" : "hidden"}
                 className="col-start-1 row-start-1 grid min-w-0 content-start gap-y-2 data-[caption=hidden]:invisible"
               >
-                <div className="flex flex-wrap items-baseline gap-x-4">
+                <div className="flex min-h-11 flex-wrap items-baseline gap-x-4 pr-24 lg:min-h-0 lg:pr-0">
                   <h2 className="text-2xl font-semibold tracking-tight">{project.name}</h2>
                   <p className="text-soft">{project.role}</p>
                 </div>
-                <p className="max-w-[60ch] text-lg leading-snug">{project.summary}</p>
-                <div className="flex flex-wrap gap-x-6 gap-y-1">
-                  <Link href={`/work/${project.slug}`} className="text-link py-1.5 font-semibold">
+                <p className="max-w-[60ch] text-lg leading-normal">{project.summary}</p>
+                <div className="flex flex-wrap gap-x-6">
+                  <Link href={`/work/${project.slug}`} className="text-link py-2.5 font-semibold">
                     Read the case study
                   </Link>
                   {project.links.slice(0, 1).map((link) => (
@@ -144,13 +147,13 @@ export function Shelf({ projects, children }: { projects: Project[]; children: R
               </div>
             ))}
           </div>
-          <div className="col-start-2 row-start-1 flex justify-end gap-2">
-            <ShelfButton label="Previous project" disabled={active === 0} onClick={() => step(-1)}>
+          <div className="col-start-2 row-start-1 flex justify-end gap-2" data-quiet>
+            <RoundButton label="Previous project" disabled={active === 0} onClick={() => step(-1)}>
               <Arrow className="rotate-180" />
-            </ShelfButton>
-            <ShelfButton label="Next project" disabled={active === last} onClick={() => step(1)}>
+            </RoundButton>
+            <RoundButton label="Next project" disabled={active === last} onClick={() => step(1)}>
               <Arrow />
-            </ShelfButton>
+            </RoundButton>
           </div>
           <p className="sr-only" aria-live="polite">
             {projects[active].name}, {projects[active].kind}
@@ -162,20 +165,6 @@ export function Shelf({ projects, children }: { projects: Project[]; children: R
         {children}
       </Water>
     </>
-  );
-}
-
-function ShelfButton(props: { label: string; disabled: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-label={props.label}
-      disabled={props.disabled}
-      onClick={props.onClick}
-      className="grid size-11 cursor-pointer place-items-center rounded-full border border-ink transition-colors hover:bg-ink hover:text-paper disabled:cursor-default disabled:border-line disabled:bg-transparent disabled:text-line"
-    >
-      {props.children}
-    </button>
   );
 }
 

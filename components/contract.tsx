@@ -39,7 +39,7 @@ export function Contract() {
             key={t.label}
             type="button"
             onClick={() => send(t)}
-            className="cursor-pointer rounded-full border border-ink px-5 py-2.5 text-left font-medium transition-colors hover:bg-ink hover:text-paper"
+            className="press rounded-full border border-ink px-5 py-2.5 text-left font-medium hover:bg-ink hover:text-paper"
           >
             {t.label}
           </button>
@@ -61,7 +61,7 @@ export function Contract() {
             </li>
           ))}
         </ol>
-        <p className="mt-4 min-h-14 text-lg leading-snug" data-quiet role="status">
+        <p className="mt-4 min-h-14 text-lg leading-normal" data-quiet role="status">
           {stop < 0 && "Pick a transaction and see which check stops it."}
           {stop === 4 && "Ana got 0.0001 ETH. Now tip her again."}
           {stop >= 0 && stop < 4 && `Reverted with ${errors[stop]}. No ETH moved.`}

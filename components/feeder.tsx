@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Arrow, RoundButton } from "@/components/ui";
 import { inView } from "@/lib/in-view";
 
 const steps = [
@@ -14,6 +15,7 @@ const steps = [
 export function Feeder({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const turn = useRef((_by: number) => {});
   const [step, setStep] = useState(0);
   const [state, setState] = useState<"waiting" | "ready" | "failed">("waiting");
 
@@ -64,6 +66,7 @@ export function Feeder({ children }: { children: ReactNode }) {
       view.addEventListener("pointerdown", onDown);
       view.addEventListener("pointermove", onDrag);
       view.addEventListener("lostpointercapture", onUp);
+      turn.current = (by) => feeder.step(by);
       setState("ready");
       stop = () => {
         sized.disconnect();
@@ -115,12 +118,24 @@ export function Feeder({ children }: { children: ReactNode }) {
           />
         )}
         <div className="feeder-words gutter mx-auto w-full max-w-[calc(1480px+7rem)]">
-          <div data-quiet>{children}</div>
+          <div data-quiet>
+            {children}
+            {state !== "failed" && (
+              <div className="mt-4 flex gap-2">
+                <RoundButton label="Turn the feeder left" onClick={() => turn.current(-0.7)}>
+                  <Arrow className="rotate-180" />
+                </RoundButton>
+                <RoundButton label="Turn the feeder right" onClick={() => turn.current(0.7)}>
+                  <Arrow />
+                </RoundButton>
+              </div>
+            )}
+          </div>
           <ol className="feeder-steps" data-quiet>
             {steps.map(([title, text], i) => (
               <li key={title} data-on={i === step || undefined}>
                 <h3 className="text-3xl font-semibold tracking-tight">{title}</h3>
-                <p className="mt-2 text-lg leading-snug text-pretty">{text}</p>
+                <p className="mt-2 text-lg leading-normal">{text}</p>
               </li>
             ))}
           </ol>

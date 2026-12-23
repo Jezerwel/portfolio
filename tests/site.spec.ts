@@ -330,3 +330,46 @@ for (const path of ["/", ...projects.map((p) => `/work/${p.slug}`)]) {
     expect(problems).toEqual([]);
   });
 }
+
+test("keyboard visitors can skip the menu and see where they are", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+  await page.getByRole("button", { name: "Show Floyd" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("button", { name: "Show Impact 80" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Show Impact 80" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("both fish controls agree, and feeding wakes paused fish", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Pause the fish" }).first().click();
+  await expect(page.getByRole("button", { name: "Let the fish swim" })).toHaveCount(2);
+  await page.getByRole("button", { name: "Feed the fish" }).first().click();
+  await expect(page.getByRole("button", { name: "Pause the fish" })).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Spinning up" })).toBeVisible();
+});
+
+test("the feeder turns without dragging", async ({ page }) => {
+  await page.goto("/work/floyd");
+  const feeder = page.locator(".feeder");
+  await feeder.scrollIntoViewIfNeeded();
+  await expect(feeder).toHaveAttribute("data-state", "ready", { timeout: 15_000 });
+  await feeder.evaluate((el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY + 10, behavior: "instant" }));
+  await page.waitForTimeout(600);
+  const before = await feeder.locator("canvas").screenshot();
+  await page.getByRole("button", { name: "Turn the feeder right" }).click();
+  await page.waitForTimeout(700);
+  expect(before.equals(await feeder.locator("canvas").screenshot())).toBe(false);
+});
+
+test("a wrong address gets a page with a way back", async ({ page }) => {
+  const response = await page.goto("/work/nothing-here");
+  expect(response?.status()).toBe(404);
+  await page.getByRole("link", { name: "See the projects" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("fish feeder");
+});

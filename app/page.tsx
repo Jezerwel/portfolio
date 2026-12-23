@@ -17,13 +17,13 @@ export default function Home() {
     <>
       <Header />
       <Bait />
-      <main>
+      <main id="content" tabIndex={-1} className="outline-none">
         <div className={`${wrap} grid w-full items-end gap-x-14 gap-y-4 pt-[2.5svh] pb-[5svh] lg:grid-cols-[1fr_22rem]`}>
           <h1 className="display text-[clamp(2.2rem,5vw,4.75rem)]">
             Jezerwel Griño builds apps and one fish feeder.
           </h1>
           <Headshot>
-            <p className="leading-snug text-pretty text-soft">
+            <p className="leading-normal text-soft">
               Full-stack web and mobile developer in Iloilo City, Philippines. Software Engineering graduate and co-founder of Ganapps.
             </p>
           </Headshot>
@@ -36,9 +36,9 @@ export default function Home() {
             <ul className="mt-12 grid gap-x-20 gap-y-14 md:mt-16 md:grid-cols-2 md:gap-y-20" data-quiet>
               {proof.map(({ claim, detail, href, link }) => (
                 <li key={claim}>
-                  <p className="max-w-[20ch] text-[clamp(1.75rem,3.3vw,3.1rem)] leading-[1.05] font-semibold tracking-[-0.02em] text-balance">
+                  <h3 className="max-w-[20ch] text-[clamp(1.75rem,3.3vw,3.1rem)] leading-[1.1] font-semibold tracking-[-0.02em] text-balance">
                     {claim}
-                  </p>
+                  </h3>
                   <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-soft">
                     {detail}{" "}
                     <Link href={href} className="text-link text-ink">
@@ -48,16 +48,16 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-            <div className="mt-14 flex flex-wrap gap-3">
+            <div className="mt-14 flex flex-wrap gap-3" data-quiet>
               <a
                 href={`mailto:${profile.email}`}
-                className="rounded-full bg-ink px-6 py-3 font-semibold text-paper transition-colors hover:bg-white"
+                className="press rounded-full bg-ink px-6 py-3 font-semibold text-paper hover:bg-white"
               >
                 Email Jezerwel
               </a>
               <a
                 href={profile.resume}
-                className="rounded-full border border-ink px-6 py-3 font-semibold transition-colors hover:bg-ink hover:text-paper"
+                className="press rounded-full border border-ink px-6 py-3 font-semibold hover:bg-ink hover:text-paper"
               >
                 Open the resume
               </a>
@@ -69,8 +69,8 @@ export default function Home() {
               <h2 id="floyd" className={heading}>
                 Take Floyd apart
               </h2>
-              <p className="mt-3 text-lg leading-snug">
-                Scroll to open the fish feeder. Drag to turn it.{" "}
+              <p className="mt-3 text-lg leading-normal">
+                Scroll to open the fish feeder. Drag it or use the arrows to turn it.{" "}
                 <Link href="/work/floyd" className="text-link">
                   Read about Floyd
                 </Link>
@@ -82,7 +82,7 @@ export default function Home() {
             <div>
               <div className="mb-8 grid items-end gap-x-12 gap-y-3 lg:grid-cols-[1fr_26rem]" data-quiet>
                 <h2 className={heading}>Type something</h2>
-                <p className="text-lg leading-snug">
+                <p className="text-lg leading-normal">
                   This is the Impact 80, the keyboard I wrote lighting software for. The real app makes the lights follow your
                   music.{" "}
                   <Link href="/work/impact-80" className="text-link">
@@ -95,7 +95,7 @@ export default function Home() {
             <div>
               <div className="mb-8 grid items-end gap-x-12 gap-y-3 lg:grid-cols-[1fr_26rem]" data-quiet>
                 <h2 className={heading}>Try to cheat the contract</h2>
-                <p className="text-lg leading-snug">
+                <p className="text-lg leading-normal">
                   On TipPost, a like sends the author real ether. These are its checks, simplified to run here without a wallet.{" "}
                   <Link href="/work/tippost" className="text-link">
                     Read about TipPost
@@ -123,14 +123,14 @@ export default function Home() {
                     <span className="pile-name" style={{ fontStretch: `${project.spineWidth}%` }}>
                       {project.name}
                     </span>
-                    <span className="max-w-[46ch] leading-snug">{project.summary}</span>
+                    <span className="max-w-[46ch] leading-normal">{project.summary}</span>
                   </Link>
                 </li>
               ))}
               <li>
                 <div className="pile-box bg-[#e9efec] text-[#10191b]">
                   <span className="pile-name">Wedding RSVP</span>
-                  <span className="max-w-[46ch] leading-snug">
+                  <span className="max-w-[46ch] leading-normal">
                     An invitation site where guests reply and edit their answer, with an owner dashboard and CSV export. Private
                     client work.
                   </span>
@@ -175,7 +175,7 @@ export default function Home() {
             </h2>
             <div className="mt-12 grid gap-x-16 gap-y-12 md:mt-16 lg:grid-cols-[1fr_2fr]" data-quiet>
               <div>
-                <p className="text-2xl leading-tight font-semibold tracking-tight">B.S. in Software Engineering, Cum Laude</p>
+                <h3 className="text-2xl leading-tight font-semibold tracking-tight">B.S. in Software Engineering, Cum Laude</h3>
                 <p className="mt-3 max-w-[34ch] text-lg leading-relaxed text-soft">
                   Central Philippine University, August 2026. GWA 1.53, where 1.00 is the highest.
                 </p>
@@ -183,8 +183,8 @@ export default function Home() {
               <ul className="grid gap-x-16 gap-y-10 sm:grid-cols-2">
                 {awards.map(([title, detail]) => (
                   <li key={title}>
-                    <p className="text-2xl leading-tight font-semibold tracking-tight">{title}</p>
-                    <p className="mt-2 max-w-[34ch] text-lg leading-snug text-soft">{detail}</p>
+                    <h3 className="text-2xl leading-tight font-semibold tracking-tight">{title}</h3>
+                    <p className="mt-2 max-w-[34ch] text-lg leading-normal text-soft">{detail}</p>
                   </li>
                 ))}
               </ul>
@@ -197,7 +197,7 @@ export default function Home() {
             </h2>
             <dl className="mt-10 grid max-w-[74rem] gap-6" data-quiet>
               {skills.map(([label, list]) => (
-                <div key={label} className="text-xl leading-relaxed text-pretty">
+                <div key={label} className="text-xl leading-relaxed">
                   <dt className="inline font-semibold">{label}: </dt>
                   <dd className="inline text-soft">{list}</dd>
                 </div>

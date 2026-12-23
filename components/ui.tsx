@@ -21,7 +21,7 @@ export function Arrow({ className = "" }: { className?: string }) {
 
 export function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="text-link py-1.5">
+    <a href={href} target="_blank" rel="noreferrer" className="text-link inline-block py-2.5">
       {children}
     </a>
   );
@@ -29,8 +29,14 @@ export function ExternalLink({ href, children }: { href: string; children: React
 
 export function Header() {
   return (
-    <header className="gutter mx-auto flex min-h-16 w-full max-w-[calc(1480px+7rem)] flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
-      <Link href="/" className="text-lg font-semibold whitespace-nowrap">
+    <header className="gutter relative mx-auto flex min-h-16 w-full max-w-[calc(1480px+7rem)] flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
+      <a
+        href="#content"
+        className="press absolute top-2 left-4 z-30 rounded-full bg-ink px-5 py-2.5 font-medium text-paper not-focus:sr-only"
+      >
+        Skip to content
+      </a>
+      <Link href="/" className="py-2 text-lg font-semibold whitespace-nowrap">
         {profile.name}
       </Link>
       <nav aria-label="Main" className="flex items-center gap-4 sm:gap-6">
@@ -42,7 +48,7 @@ export function Header() {
         </Link>
         <a
           href={profile.resume}
-          className="rounded-full bg-ink px-5 py-2 font-medium text-paper transition-colors hover:bg-green"
+          className="press rounded-full bg-ink px-5 py-2.5 font-medium text-paper hover:bg-green"
         >
           Resume
         </a>
@@ -51,12 +57,27 @@ export function Header() {
   );
 }
 
+/** A round button with an arrow in it. */
+export function RoundButton(props: { label: string; disabled?: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-label={props.label}
+      disabled={props.disabled}
+      onClick={props.onClick}
+      className="press grid size-11 shrink-0 place-items-center rounded-full border border-ink hover:bg-ink hover:text-paper disabled:cursor-default disabled:border-line disabled:bg-transparent disabled:text-line"
+    >
+      {props.children}
+    </button>
+  );
+}
+
 export function Contact({ className = "water water-floor", children }: { className?: string; children?: React.ReactNode }) {
   return (
     <footer id="contact" className={`overflow-clip ${className}`}>
       <div className="gutter mx-auto max-w-[calc(1480px+7rem)] relative flex flex-col pt-16 md:pt-24 lg:min-h-[46rem] lg:pb-24">
         <HireMe />
-        <p className="mt-8 max-w-[34ch] text-xl leading-snug" data-quiet>
+        <p className="mt-8 max-w-[34ch] text-xl leading-normal" data-quiet>
           I can take a product from the database to the phone, and to the hardware if there is some.
         </p>
         <a
@@ -66,7 +87,7 @@ export function Contact({ className = "water water-floor", children }: { classNa
         >
           {profile.email}
         </a>
-        <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-2 text-lg" data-quiet>
+        <ul className="mt-8 flex flex-wrap gap-x-8 text-lg" data-quiet>
           <li>
             <ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink>
           </li>
@@ -74,7 +95,7 @@ export function Contact({ className = "water water-floor", children }: { classNa
             <ExternalLink href={profile.github}>GitHub</ExternalLink>
           </li>
           <li>
-            <a href={profile.resume} className="text-link py-1.5">
+            <a href={profile.resume} className="text-link inline-block py-2.5">
               Resume (PDF)
             </a>
           </li>

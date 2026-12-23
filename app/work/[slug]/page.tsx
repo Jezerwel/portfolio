@@ -34,7 +34,7 @@ export default async function CaseStudy({ params }: Props) {
   return (
     <>
       <Header />
-      <main>
+      <main id="content" tabIndex={-1} className="outline-none">
         <div style={{ background: project.color, color: project.ink }}>
           <div className={`${wrap} pt-10 pb-10 md:pt-16`}>
             <h1
@@ -82,7 +82,7 @@ export default async function CaseStudy({ params }: Props) {
           <section aria-labelledby="apart">
             <Feeder>
               <h2 id="apart" className="text-2xl font-semibold tracking-tight">Take it apart</h2>
-              <p className="mt-2 text-lg leading-snug">Scroll to open the feeder. Drag to turn it.</p>
+              <p className="mt-2 text-lg leading-normal">Scroll to open the feeder. Drag it or use the arrows to turn it.</p>
             </Feeder>
           </section>
         )}
@@ -110,9 +110,9 @@ export default async function CaseStudy({ params }: Props) {
           )}
         </div>
 
-        <Link href={`/work/${next.slug}`} className="block" style={{ background: next.color, color: next.ink }}>
+        <Link href={`/work/${next.slug}`} className="group block focus-visible:-outline-offset-8 focus-visible:outline-current" style={{ background: next.color, color: next.ink }}>
           <span className={`${wrap} flex items-center justify-between gap-6 py-10`}>
-            <span className="text-[clamp(1.75rem,5vw,4rem)] leading-tight font-bold tracking-[-0.025em]">Next project: {next.name}</span>
+            <span className="text-[clamp(1.75rem,5vw,4rem)] leading-tight font-bold tracking-[-0.025em] decoration-2 underline-offset-[0.15em] group-hover:underline">Next project: {next.name}</span>
           </span>
         </Link>
       </main>
@@ -130,7 +130,7 @@ function Figure({ shot }: { shot: Shot }) {
         height={shot.height}
         alt={shot.alt}
         loading="lazy"
-        className="h-auto w-full rounded-md border border-line"
+        className="h-auto w-full rounded-md outline -outline-offset-1 outline-black/10"
       />
       {shot.caption && <figcaption className="mt-3 text-soft">{shot.caption}</figcaption>}
     </figure>

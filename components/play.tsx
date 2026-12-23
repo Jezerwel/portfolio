@@ -131,7 +131,7 @@ export function Headshot({ children }: { children: React.ReactNode }) {
         height={400}
         alt="Jezerwel Griño, smiling"
         onClick={push}
-        className="h-auto w-20 shrink-0 cursor-pointer rounded-md motion-reduce:cursor-auto"
+        className="h-auto w-20 shrink-0 cursor-pointer rounded-md outline -outline-offset-1 outline-black/10 motion-reduce:cursor-auto"
       />
       <div className="min-w-[11rem] flex-1">
         {children}
@@ -243,10 +243,14 @@ export function FingerGun({ className }: { className: string }) {
 
   const fire = contextSafe(() => {
     if (!moving()) return;
-    const box = button.current!.getBoundingClientRect();
+    // Measured for each shot, because the page may still be scrolling.
+    const shoot = () => {
+      const box = button.current!.getBoundingClientRect();
+      tell("drop", { x: box.left, y: box.top + box.height * 0.44, vx: -760, count: 5 });
+    };
     const tl = gsap.timeline();
     for (let i = 0; i < 4; i++) {
-      tl.call(() => tell("drop", { x: box.left, y: box.top + box.height * 0.44, vx: -760, count: 5 }));
+      tl.call(shoot);
       tl.fromTo("img", { x: 0, rotation: 0 }, { x: 16, rotation: 2.5, transformOrigin: "60% 100%", duration: 0.05 });
       tl.to("img", { x: 0, rotation: 0, duration: 0.14, ease: "back.out(3)" });
     }

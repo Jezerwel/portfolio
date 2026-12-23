@@ -12,7 +12,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(host ? `https://${host}` : "http://localhost:3000"),
   title: { default: "Jezerwel Griño, full-stack developer", template: "%s | Jezerwel Griño" },
   description,
-  openGraph: { type: "website", siteName: "Jezerwel Griño", images: [{ url: "/share.jpg", width: 1200, height: 630 }] },
+  alternates: host ? { canonical: "./" } : undefined,
+  openGraph: { type: "website", url: host && "./", siteName: "Jezerwel Griño", images: [{ url: "/share.jpg", width: 1200, height: 630 }] },
   twitter: { card: "summary_large_image" },
 };
 

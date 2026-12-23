@@ -505,14 +505,30 @@ export function FeedButton({ quiet = false }: { quiet?: boolean }) {
     };
   }, [phase]);
 
+  // The page has two of these, and they control the same fish.
+  useEffect(() => {
+    const onPause = (event: Event) => {
+      const stopped = (event as CustomEvent<boolean>).detail;
+      setPaused(stopped);
+      if (stopped) setPhase(-1);
+    };
+    addEventListener("pond:pause", onPause);
+    return () => removeEventListener("pond:pause", onPause);
+  }, []);
+
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-1 motion-reduce:hidden">
       <button
         type="button"
-        disabled={phase >= 0 || paused}
-        onClick={() => setPhase(0)}
-        className={`relative min-w-44 cursor-pointer overflow-hidden rounded-full px-6 py-3 font-semibold transition-colors disabled:cursor-default ${
-          quiet ? "border border-ink enabled:hover:bg-ink enabled:hover:text-paper" : "bg-feed text-[#10191b] enabled:hover:bg-[#f6cf93]"
+        data-quiet={quiet || undefined}
+        aria-disabled={phase >= 0}
+        onClick={() => {
+          if (phase >= 0) return;
+          if (paused) tell("pause", false);
+          setPhase(0);
+        }}
+        className={`press relative min-w-44 overflow-hidden rounded-full px-6 py-3 font-semibold aria-disabled:cursor-default ${
+          quiet ? "border border-ink not-aria-disabled:hover:bg-ink not-aria-disabled:hover:text-paper" : "bg-feed text-[#10191b] not-aria-disabled:hover:bg-[#f6cf93]"
         }`}
       >
         {phase >= 0 && (
@@ -528,12 +544,9 @@ export function FeedButton({ quiet = false }: { quiet?: boolean }) {
       </button>
       <button
         type="button"
-        className="text-link cursor-pointer py-2"
+        className="text-link min-h-11 cursor-pointer"
         data-quiet
-        onClick={() => {
-          setPaused(!paused);
-          tell("pause", !paused);
-        }}
+        onClick={() => tell("pause", !paused)}
       >
         {paused ? "Let the fish swim" : "Pause the fish"}
       </button>

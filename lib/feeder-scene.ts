@@ -166,6 +166,9 @@ export async function createFeeder(canvas: HTMLCanvasElement, still: boolean) {
     feed.instanceMatrix.needsUpdate = true;
   }
 
+  let nudge = 0,
+    rest = 0;
+
   function draw() {
     aim();
     carry();
@@ -177,7 +180,10 @@ export async function createFeeder(canvas: HTMLCanvasElement, still: boolean) {
     before = time;
     progress += (goal - progress) * Math.min(1, dt * 9);
     show.progress(progress);
-    if (!held) drag -= drag * Math.min(1, dt * 1.6);
+    const move = nudge * Math.min(1, dt * 9);
+    nudge -= move;
+    drag = Math.max(-2.6, Math.min(2.6, drag + move));
+    if (!held && time > rest) drag -= drag * Math.min(1, dt * 1.6);
     if (!paused) {
       const feeding = progress > FEEDING;
       if (flow.auger || feeding) turning.auger.rotateY(dt * 2.8);
@@ -220,6 +226,12 @@ export async function createFeeder(canvas: HTMLCanvasElement, still: boolean) {
     turn(by: number) {
       drag = Math.max(-2.6, Math.min(2.6, drag + by));
       if (still) draw();
+    },
+    /** One press of an arrow button. The view stays there for a while before it drifts back. */
+    step(by: number) {
+      if (still) return this.turn(by);
+      nudge += by;
+      rest = performance.now() + 4000;
     },
     hold(on: boolean) {
       held = on;
