@@ -2,14 +2,16 @@ import Link from "next/link";
 import { Contract } from "@/components/contract";
 import { Feeder } from "@/components/feeder";
 import { Keyboard } from "@/components/keyboard";
+import { FloodLink } from "@/components/flood";
+import { Glyph, Letters } from "@/components/letters";
 import { Bait, GiantCue, Headshot } from "@/components/play";
-import { Shelf } from "@/components/shelf";
-import { Contact, Header } from "@/components/ui";
-import { FeedButton } from "@/components/water";
+import { Contact, ExternalLink, Header } from "@/components/ui";
+import { FeedButton, Water } from "@/components/water";
 import { awards, jobs, profile, proof, skills } from "@/lib/profile";
-import { projects } from "@/lib/projects";
+import { type Project, projects, wet } from "@/lib/projects";
 
 const wrap = "gutter mx-auto max-w-[calc(1480px+7rem)]";
+const looks = projects.map(wet);
 const heading = "display text-[clamp(2rem,4vw,3.5rem)]";
 
 export default function Home() {
@@ -18,18 +20,54 @@ export default function Home() {
       <Header />
       <Bait />
       <main id="content" tabIndex={-1} className="outline-none">
-        <div className={`${wrap} grid w-full items-end gap-x-14 gap-y-4 pt-[2.5svh] pb-[5svh] lg:grid-cols-[1fr_22rem]`}>
-          <h1 className="display text-[clamp(2.2rem,5vw,4.75rem)]">
-            Jezerwel Griño builds apps and one fish feeder.
-          </h1>
+        <div className={`hero ${wrap} grid w-full content-start gap-x-14 gap-y-6 pt-[3svh] lg:grid-cols-[1fr_22rem]`}>
+          <h1 className="display max-w-[15ch] text-[clamp(2.1rem,3.9vw,3.9rem)]">Jezerwel Griño likes to build stuff.</h1>
           <Headshot>
             <p className="leading-normal text-soft">
               Full-stack web and mobile developer in Iloilo City, Philippines. Software Engineering graduate and co-founder of Ganapps.
             </p>
           </Headshot>
         </div>
-        <Shelf projects={projects}>
-          <section className={`${wrap} pt-[clamp(9rem,26svh,17rem)] pb-16 md:pb-24`} aria-labelledby="proof">
+        <Water looks={looks}>
+          <nav aria-label="Projects by letter" className="letters-frame">
+            <ul className="letters" data-toy>
+              {projects.map(({ slug, name, color, ink }, i) => (
+                <li key={slug}>
+                  <FloodLink href={`/work/${slug}`} color={color} className="letter-link" aria-label={`${name} case study`}>
+                    <span data-from={i} data-hopper={slug === "floyd" || undefined} className="block">
+                      <Glyph i={i} face={color} side={ink} />
+                    </span>
+                    <span className="letter-name" data-quiet>
+                      {name}
+                    </span>
+                  </FloodLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className={`${wrap} flex flex-wrap items-center justify-between gap-x-10 gap-y-5 pt-8 lg:pt-12`}>
+            <p className="max-w-[40ch] text-xl leading-normal" data-quiet>
+              Eight letters, eight projects. Pick one, or keep scrolling and they will come with you.
+            </p>
+            <FeedButton quiet />
+          </div>
+
+          <section id="work" className={`${wrap} scroll-mt-4 pt-[clamp(8rem,34svh,22rem)] pb-16 md:pb-24`} aria-labelledby="projects">
+            <h2 id="projects" className="sr-only">
+              Projects
+            </h2>
+            <ol className="grid gap-y-16">
+              {projects.map((project, i) => (
+                <Row key={project.slug} project={project} i={i} />
+              ))}
+            </ol>
+            <p className="mt-20 max-w-[60ch] text-lg leading-normal text-soft md:mt-28 lg:ml-[calc(var(--slot)+4rem)]" data-quiet>
+              There is a ninth: a wedding site where guests reply and edit their answer, with an owner dashboard and CSV export. It
+              is private client work, so it gets no letter.
+            </p>
+          </section>
+
+          <section className={`${wrap} py-16 md:py-24`} aria-labelledby="proof">
             <h2 id="proof" className={heading} data-quiet>
               If you only have a minute
             </h2>
@@ -107,38 +145,6 @@ export default function Home() {
             </div>
           </section>
 
-          <section className={`${wrap} py-16 md:py-24`} aria-labelledby="index">
-            <h2 id="index" className={heading} data-quiet>
-              All projects
-            </h2>
-            {/* The shelf's boxes again, lying flat in a pile on the way down. */}
-            <ul className="pile mt-10">
-              {projects.map((project) => (
-                <li key={project.slug}>
-                  <Link
-                    href={`/work/${project.slug}`}
-                    className="pile-box"
-                    style={{ background: project.color, color: project.ink }}
-                  >
-                    <span className="pile-name" style={{ fontStretch: `${project.spineWidth}%` }}>
-                      {project.name}
-                    </span>
-                    <span className="max-w-[46ch] leading-normal">{project.summary}</span>
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <div className="pile-box bg-[#e9efec] text-[#10191b]">
-                  <span className="pile-name">Wedding RSVP</span>
-                  <span className="max-w-[46ch] leading-normal">
-                    An invitation site where guests reply and edit their answer, with an owner dashboard and CSV export. Private
-                    client work.
-                  </span>
-                </div>
-              </li>
-            </ul>
-          </section>
-
           <section id="experience" className={`${wrap} scroll-mt-4 pb-16 md:pb-24`}>
             <h2 className={heading} data-quiet>
               Experience
@@ -209,8 +215,40 @@ export default function Home() {
               <FeedButton />
             </div>
           </Contact>
-        </Shelf>
+        </Water>
       </main>
+      <Letters />
     </>
+  );
+}
+
+/** One project under water. Its letter sinks into the empty place on the left. */
+function Row({ project, i }: { project: Project; i: number }) {
+  const { slug, name, color, role, summary, links, spineWidth } = project;
+  const { body, mark } = wet(project);
+  const { fit, ...cover } = project.cover;
+  return (
+    <li className="row">
+      <span className="row-letter" data-to={i} aria-hidden>
+        <Glyph i={i} face={body} side={mark} />
+      </span>
+      <div className="row-words" data-quiet>
+        <h3>
+          <FloodLink href={`/work/${slug}`} color={color} className="row-name" style={{ fontStretch: `${spineWidth}%` }}>
+            {name}
+          </FloodLink>
+        </h3>
+        <p className="mt-3 text-soft">{role}</p>
+        <p className="mt-3 max-w-[42ch] text-lg leading-normal">{summary}</p>
+        {links.slice(0, 1).map(({ href, label }) => (
+          <div key={href} className="relative z-10 mt-2 w-fit">
+            <ExternalLink href={href}>{label}</ExternalLink>
+          </div>
+        ))}
+      </div>
+      <div className="row-cover" style={{ background: color }} data-fit={fit} data-quiet>
+        <img src={cover.src} width={cover.width} height={cover.height} alt={cover.alt} loading="lazy" />
+      </div>
+    </li>
   );
 }

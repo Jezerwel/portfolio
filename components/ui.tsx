@@ -40,6 +40,9 @@ export function Header() {
         {profile.name}
       </Link>
       <nav aria-label="Main" className="flex items-center gap-4 sm:gap-6">
+        <Link href="/#work" className="hidden py-2 hover:underline sm:block">
+          Work
+        </Link>
         <Link href="/#experience" className="hidden py-2 hover:underline sm:block">
           Experience
         </Link>

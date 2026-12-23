@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
+import { Flood } from "@/components/flood";
 import "./globals.css";
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
@@ -22,7 +23,10 @@ export const viewport: Viewport = { themeColor: "#e5eaea" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={archivo.variable} data-scroll-behavior="smooth">
-      <body className="font-sans">{children}</body>
+      <body className="font-sans">
+        {children}
+        <Flood />
+      </body>
     </html>
   );
 }

@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { Draggable } from "gsap/Draggable";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { type RefObject, useRef } from "react";
+import { useRef } from "react";
 import { tell } from "@/lib/pond";
 import { profile } from "@/lib/profile";
 
@@ -18,12 +18,12 @@ const middle = (el: Element) => {
   return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
 };
 /** Where the pond's surface is on screen, or undefined away from the home page. */
-const surface = () => {
-  const dock = document.querySelector(".dock")?.getBoundingClientRect();
-  return dock && dock.bottom + 30;
+const waterline = () => {
+  const pond = document.querySelector(".water-deep")?.getBoundingClientRect();
+  return pond && pond.top + 30;
 };
 
-/** Water thrown up in front of the dock, where the pond's own canvas cannot reach. */
+/** Water thrown up above the pond, where its own canvas cannot reach. */
 function spray(x: number, y: number) {
   for (let i = 0; i < 34; i++) {
     const drop = document.createElement("i");
@@ -40,34 +40,6 @@ function spray(x: number, y: number) {
   }
 }
 
-let dropped = false;
-
-/** On the first visit the boxes fall out of the sky and hit the dock hard enough to rock the pond. */
-export function useShelfDrop(shelf: RefObject<HTMLElement | null>) {
-  useGSAP(
-    () => {
-      const boxes = gsap.utils.toArray<HTMLElement>(".box");
-      // CSS hides the boxes for a moment so this can start clean. If the script came late, leave them be.
-      const waiting = boxes[0]?.getAnimations().some((a) => a.playState === "running");
-      const play = !dropped && waiting && moving();
-      dropped = true;
-      gsap.set(boxes, { animation: "none" });
-      if (!play) return;
-
-      const dock = document.querySelector(".dock");
-      gsap.set(boxes, { transition: "none" });
-      const tl = gsap.timeline({ onComplete: () => gsap.set(boxes, { clearProps: "--lift,transition" }) });
-      boxes.forEach((box, i) => {
-        const at = i * 0.05 + (i % 3) * 0.03;
-        tl.fromTo(box, { "--lift": `-${box.offsetHeight * 1.15}px` }, { "--lift": "0px", duration: 0.9, ease: "bounce.out" }, at);
-        tl.call(() => tell("splash", { x: middle(box).x, force: 5 }), [], at + 0.9 / 2.75);
-        if (dock) tl.fromTo(dock, { y: 0 }, { y: 5, duration: 0.05, yoyo: true, repeat: 1 }, at + 0.9 / 2.75);
-      });
-    },
-    { scope: shelf },
-  );
-}
-
 /** The intro photo. Pushing it sends Jezerwel into the pond and back out. */
 export function Headshot({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
@@ -76,7 +48,7 @@ export function Headshot({ children }: { children: React.ReactNode }) {
   const { contextSafe } = useGSAP({ scope: root });
 
   const push = contextSafe(() => {
-    const water = surface();
+    const water = waterline();
     if (busy.current || !water || !moving()) return;
     busy.current = true;
     const from = photo.current!.getBoundingClientRect();

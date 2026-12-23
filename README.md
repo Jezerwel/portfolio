@@ -1,6 +1,6 @@
 # Portfolio
 
-The portfolio of Jezerwel Griño. The projects stand on a dock as boxes. Choose one and it turns to show its cover. Below the dock is a pond whose fish follow you down the page, a keyboard you can type on and a contract you can try to cheat.
+The portfolio of Jezerwel Griño. JEZERWEL has eight letters and there are eight projects, so each letter is a 3D block that floats on a pond and opens one of them. Scroll and the letters sink to their projects. The pond's fish follow you down the page, past a keyboard you can type on and a contract you can try to cheat.
 
 Built with Next.js, TypeScript and Tailwind CSS, and exported as static pages.
 
@@ -16,13 +16,14 @@ npm run dev       # http://localhost:3000
 ## How the fun works
 
 - `components/water.tsx` draws the pond and the fish on one canvas.
-- `components/play.tsx` holds the GSAP gags: falling boxes, the photo that jumps in, the finger gun, the resume bait and the giant.
+- `components/letters.tsx` and `lib/letters-scene.ts` draw the 3D letters. `components/flood.tsx` spreads a project's colour into its page.
+- `components/play.tsx` holds the GSAP gags: the photo that jumps in, the finger gun, the resume bait and the giant.
 - `components/feeder.tsx` and `lib/feeder-scene.ts` show Floyd in 3D with Three.js. `public/work/floyd.glb` is made from the CAD file in the floyd-web-app repository, `docs/hardware/feeder/hagis-feeder.step`.
 - They talk to the pond through `tell()` in `lib/pond.ts`. All of it stays still for visitors who ask for reduced motion.
 
 ## Change the content
 
-- `lib/projects.ts` holds the projects. Each entry adds a box to the shelf, a row in the list and a page at `/work/<slug>`. Put its images in `public/work`.
+- `lib/projects.ts` holds the projects. Each entry belongs to one letter of the name, and gets a row in the list and a page at `/work/<slug>`. Put its images in `public/work`.
 - `lib/profile.ts` holds contact links, the one-minute summary, jobs, skills and awards.
 - `public/jezerwel-grino-resume.pdf` is the resume download. This repository is public, so leave the phone number out of it.
 

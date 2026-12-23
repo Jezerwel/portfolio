@@ -2,75 +2,86 @@ import { expect, type Page, test } from "@playwright/test";
 import { profile } from "../lib/profile";
 import { projects } from "../lib/projects";
 
-const caption = (page: Page) => page.locator('[data-caption="shown"]');
-const cover = (page: Page, name: string) => page.locator(".cover:not([inert])").and(page.getByLabel(`${name} case study`));
+/** Three.js has taken over from the flat letters. */
+const afloat = (page: Page) => expect(page.locator("html")).toHaveAttribute("data-letters", "ready", { timeout: 15_000 });
+const letter = (page: Page, name: string) => page.getByRole("navigation", { name: "Projects by letter" }).getByRole("link", { name });
+const row = (page: Page, name: string) => page.locator("#work").getByRole("link", { name, exact: true });
 
-async function expectOpen(page: Page, name: string) {
-  await expect(caption(page).getByRole("heading")).toHaveText(name);
-  await expect(cover(page, name)).toBeInViewport({ ratio: 0.9 });
+async function expectCase(page: Page, { name, slug }: (typeof projects)[number]) {
+  await expect(page).toHaveURL(`/work/${slug}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+  // The colour that covered the screen is gone again.
+  await expect(page.locator("body > div[aria-hidden]")).toHaveCount(0);
 }
 
-projects.forEach(({ name, slug }, index) => {
-  test(`${name} opens by pointer and leads to its case study`, async ({ page, isMobile }) => {
+for (const project of projects) {
+  test(`${project.name} opens from its letter and from the list`, async ({ page, isMobile }) => {
     await page.goto("/");
-    await expectOpen(page, projects[0].name);
-    // A phone shows only the neighbours of the open box, so walk along the shelf.
-    for (const step of isMobile ? projects.slice(1, index + 1) : [projects[index]]) {
-      const spine = page.getByRole("button", { name: `Show ${step.name}` });
-      await (isMobile ? spine.tap() : spine.click());
-      await expectOpen(page, step.name);
-    }
-    await (isMobile ? cover(page, name).tap() : cover(page, name).click());
-    await expect(page).toHaveURL(`/work/${slug}`);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    await afloat(page);
+    const open = async (link: ReturnType<typeof letter>) => (isMobile ? link.tap() : link.click());
+    await open(letter(page, project.name));
+    await expectCase(page, project);
+    await page.goBack();
+    await afloat(page);
+    await open(row(page, project.name));
+    await expectCase(page, project);
   });
-});
-
-/** The boxes fall in when the page loads. Wait until the open one stands on the dock. */
-async function landed(page: Page) {
-  const box = page.locator(".box").first();
-  await expect.poll(() => box.evaluate((el: HTMLElement) => el.style.animationName + el.style.getPropertyValue("--lift"))).toBe("none");
 }
 
-test("arrow keys move along the shelf and Enter opens the case study", async ({ page }) => {
+test("the letters work from the keyboard", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: `Show ${projects[0].name}` }).focus();
-  for (const { name } of projects.slice(1)) {
-    await page.keyboard.press("ArrowRight");
-    await expectOpen(page, name);
-    await expect(page.getByRole("button", { name: `Show ${name}` })).toBeFocused();
+  await letter(page, projects[0].name).focus();
+  for (const { name } of projects.slice(1, 4)) {
+    await page.keyboard.press("Tab");
+    await expect(letter(page, name)).toBeFocused();
   }
-  await page.keyboard.press("ArrowRight");
-  await expectOpen(page, projects.at(-1)!.name);
-  await page.keyboard.press("ArrowLeft");
-  await expectOpen(page, projects.at(-2)!.name);
-  await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(`/work/${projects.at(-2)!.slug}`);
+  await expectCase(page, projects[3]);
 });
 
-test("a swipe moves one box without opening it", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "touch only");
+test("each letter sinks into its place beside its project", async ({ page }) => {
   await page.goto("/");
-  await landed(page);
-  const box = (await cover(page, projects[0].name).boundingBox())!;
-  const touch = await page.context().newCDPSession(page);
-  const y = box.y + box.height / 2;
-  const at = (x: number) => [{ x, y }];
-  await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(250) });
-  for (const x of [220, 180, 140, 100]) await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(x) });
-  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await expectOpen(page, projects[1].name);
-  await expect(page).toHaveURL("/");
+  await afloat(page);
+  const canvas = page.locator("body > canvas, canvas.fixed");
+  for (const i of [0, 4, 7]) {
+    const slot = page.locator(`[data-to="${i}"]`);
+    await slot.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(1500);
+    // Pause everything else that moves, then see whether hiding the 3D layer changes what is in the slot.
+    const box = (await slot.boundingBox())!;
+    const clip = { x: box.x + box.width * 0.2, y: box.y + box.height * 0.2, width: box.width * 0.6, height: box.height * 0.6 };
+    await canvas.evaluate((el) => (el.style.visibility = "hidden"));
+    const empty = await page.screenshot({ clip });
+    await canvas.evaluate((el) => (el.style.visibility = ""));
+    // A slot full of letter compresses very differently from plain water.
+    const full = await page.screenshot({ clip });
+    expect(Math.abs(full.length - empty.length)).toBeGreaterThan(400);
+  }
 });
 
-test("reduced motion switches boxes without a transition", async ({ page }) => {
+test("flat letters stand in when the browser has no 3D", async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return kind.startsWith("webgl") ? null : (real as (...a: unknown[]) => unknown).call(this, kind, ...rest);
+    } as typeof real;
+  });
+  await page.goto("/");
+  await page.waitForTimeout(2500);
+  await expect(page.locator("html")).not.toHaveAttribute("data-letters", "ready");
+  await expect(page.locator("[data-from] .glyph").first()).toHaveCSS("opacity", "1");
+  await letter(page, projects[1].name).click();
+  await expectCase(page, projects[1]);
+});
+
+test("reduced motion shows flat letters and opens projects at once", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.getByRole("button", { name: "Next project" }).click();
-  await expectOpen(page, projects[1].name);
-  const running = await page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getTiming().duration !== 0 && (a.effect as KeyframeEffect).target?.closest(".shelf")).length);
-  expect(running).toBe(0);
+  await page.waitForTimeout(500);
+  await expect(page.locator("html")).not.toHaveAttribute("data-letters", "ready");
+  await expect(page.locator("[data-from] .glyph")).toHaveCount(8);
+  await letter(page, projects[2].name).click();
+  await expectCase(page, projects[2]);
 });
 
 test("the feeder runs its cycle and the pond moves until paused", async ({ page }) => {
@@ -110,10 +121,9 @@ test("reduced motion keeps the fish still and hides the feeder", async ({ page }
   expect(await picture()).toBe(before);
 });
 
-test("the boxes land and the intro photo survives a trip into the pond", async ({ page }) => {
+test("the intro photo survives a trip into the pond", async ({ page }) => {
   await page.goto("/");
-  await expectOpen(page, projects[0].name);
-  await landed(page);
+  await afloat(page);
 
   const photo = page.getByAltText("Jezerwel Griño, smiling");
   const home = await photo.boundingBox();
@@ -230,17 +240,19 @@ test("Floyd stays still under reduced motion, with every caption showing", async
   await expect(feeder.getByRole("heading", { level: 3 })).toHaveCount(4);
 });
 
-test("the first screen stays readable while the boxes fall", async ({ page }) => {
+test("the letters float below the headline, not over it", async ({ page }) => {
   await page.goto("/");
-  const title = page.getByRole("heading", { level: 1 });
-  for (let i = 0; i < 12; i++) {
-    const clear = await title.evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      return [0.1, 0.5, 0.9].every((y) => el.contains(document.elementFromPoint(r.x + 30, r.y + r.height * y)));
-    });
-    expect(clear).toBe(true);
-    await page.waitForTimeout(60);
-  }
+  const title = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+  const photo = (await page.getByAltText("Jezerwel Griño, smiling").boundingBox())!;
+  const name = (await page.locator('[data-from="0"]').boundingBox())!;
+  expect(name.y).toBeGreaterThan(title.y + title.height);
+  expect(name.y).toBeGreaterThan(photo.y + photo.height);
+  // Half in the air, half in the water, and all of it on the first screen.
+  const surface = (await page.locator(".water-deep").boundingBox())!.y + 30;
+  const last = (await page.locator('[data-from="7"]').boundingBox())!;
+  expect(surface).toBeGreaterThan(last.y);
+  expect(surface).toBeLessThan(last.y + last.height);
+  expect(last.y + last.height).toBeLessThan(page.viewportSize()!.height);
 });
 
 test("large text on a small phone does not push the page sideways", async ({ page }) => {
@@ -339,10 +351,6 @@ test("keyboard visitors can skip the menu and see where they are", async ({ page
   await expect(skip).toBeInViewport();
   await page.keyboard.press("Enter");
   await expect(page.locator("main")).toBeFocused();
-  await page.getByRole("button", { name: "Show Floyd" }).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("button", { name: "Show Impact 80" })).toBeFocused();
-  await expect(page.getByRole("button", { name: "Show Impact 80" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("both fish controls agree, and feeding wakes paused fish", async ({ page }) => {
@@ -371,5 +379,5 @@ test("a wrong address gets a page with a way back", async ({ page }) => {
   const response = await page.goto("/work/nothing-here");
   expect(response?.status()).toBe(404);
   await page.getByRole("link", { name: "See the projects" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("fish feeder");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("likes to build stuff");
 });

@@ -12,7 +12,7 @@ export type Project = {
   /** Colours come from the project's own branding */
   color: string;
   ink: string;
-  /** Archivo width (62 to 125), so each name fills its spine */
+  /** Archivo width (62 to 125), which gives each name its own voice */
   spineWidth: number;
   cover: Shot & { fit: "phone" | "screen" | "object" };
   about: string;
@@ -37,7 +37,7 @@ const phone = (name: string, alt: string, caption?: string): Shot => ({
   caption,
 });
 
-/** The shelf shows these in order. Add an entry to add a project. */
+/** One for each letter of JEZERWEL, in order. */
 export const projects: Project[] = [
   {
     slug: "ganapps",
@@ -263,3 +263,8 @@ export const projects: Project[] = [
     ],
   },
 ];
+
+const light = (hex: string) => [1, 3, 5].reduce((sum, i, n) => sum + parseInt(hex.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][n], 0);
+
+/** A project's colours under water. The lighter one goes on the body so it shows. */
+export const wet = ({ color, ink }: Project) => (light(color) > light(ink) ? { body: color, mark: ink } : { body: ink, mark: color });

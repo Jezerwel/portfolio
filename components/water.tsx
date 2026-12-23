@@ -3,12 +3,12 @@
 import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
 import { inView } from "@/lib/in-view";
-import { type PondEvents, tell } from "@/lib/pond";
+import { type PondEvents, surface, tell } from "@/lib/pond";
 
-/* The pond under the shelf. Fish live in page depth, so they swim after the
+/* The pond. Fish live in page depth, so they swim after the
    visitor instead of scrolling past. One canvas, drawn only while it is on screen. */
 
-const AIR = 30; // gap between the dock and the surface
+const AIR = 30; // strip of sky above the surface
 const COLUMN = 12; // width of one surface spring
 
 type FishLook = { body: string; mark: string; eye?: string };
@@ -253,7 +253,7 @@ export function Water({ looks, children }: { looks: FishLook[]; children: React.
         c.strokeStyle = "rgb(255 255 255 / 0.55)";
         c.lineWidth = 2;
         c.stroke();
-        // Spray flies over the dock's gap, so it is water coloured against the sky.
+        // Spray flies through the strip of sky, so it is water coloured against the sky.
         c.fillStyle = "#2f7f6c";
         for (const d of drops) {
           c.beginPath();
@@ -292,8 +292,8 @@ export function Water({ looks, children }: { looks: FishLook[]; children: React.
       if (still.matches || paused) return;
       const { x, y, vx, count } = (event as CustomEvent<PondEvents["drop"]>).detail;
       const box = view.getBoundingClientRect();
-      // Pellets fall out of Floyd's box while the shelf is in view.
-      const floyd = document.querySelector('[aria-label="Show Floyd"]')?.getBoundingClientRect();
+      // Pellets fall out of Floyd's letter while it floats.
+      const floyd = document.querySelector('[data-hopper]')?.getBoundingClientRect();
       const from = x ?? (cam < AIR && floyd ? Math.min(width - 40, Math.max(40, floyd.x + floyd.width / 2)) : width / 2);
       const spread = x === undefined ? 90 : 34;
       for (let i = 0; i < count && pellets.length < 90; i++) {
@@ -373,6 +373,8 @@ export function Water({ looks, children }: { looks: FishLook[]; children: React.
       passing?.paused(paused);
     }
 
+    surface.wave = (x) => springs[Math.max(0, Math.min(springs.length - 1, Math.round(x / COLUMN)))]?.y ?? 0;
+    surface.y = (x) => water.getBoundingClientRect().top + AIR + surface.wave!(x);
     const seen = new IntersectionObserver((entries) => {
       visible = inView(entries);
       run();
@@ -393,6 +395,7 @@ export function Water({ looks, children }: { looks: FishLook[]; children: React.
     still.addEventListener("change", run);
     return () => {
       cancelAnimationFrame(frame);
+      surface.wave = surface.y = undefined;
       seen.disconnect();
       sized.disconnect();
       removeEventListener("scroll", onScroll);
@@ -411,7 +414,8 @@ export function Water({ looks, children }: { looks: FishLook[]; children: React.
   return (
     <div ref={root} className="water water-deep relative">
       <canvas ref={canvas} className="pointer-events-none sticky top-0 -mb-[100svh] block h-svh w-full" aria-hidden />
-      <div className="relative">{children}</div>
+      {/* Its own box, so letters pulled up through the surface leave the water where it is. */}
+      <div className="relative flow-root">{children}</div>
     </div>
   );
 }

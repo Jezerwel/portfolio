@@ -94,10 +94,6 @@
 .water-floor {
   background: #0a352e;
 }
-.dock {
-  height: 12px;
-  background: #10191b;
-}
 .feed-bar {
   animation: feed-bar linear both;
 }
@@ -170,196 +166,154 @@
   }
 }
 
-/* The shelf: every project is a box standing spine out. The open one turns
-   until its cover faces the visitor. Positions are plain CSS maths from three
-   numbers set per box (--i, --after, --open), so there is no animation loop. */
-.shelf {
-  --count: 8;
-  --h: min(38svh, 34vw, 460px);
-  --d: calc(var(--h) * 0.8);
-  --gap: 3px;
-  --room: min(100cqw, 1480px);
-  --ws: calc((var(--room) - var(--d) - var(--gap) * (var(--count) - 1)) / (var(--count) - 0.75));
-  --wide: calc(var(--d) + var(--ws) * 0.25);
-  --shift: 0px;
-  --nudge: calc(var(--h) * 0.085);
-  --turn-from: 62deg;
-  --turn-by: 24deg;
-  --turn-time: 0.6s;
+/* The name on the pond. Every letter is as tall as the row allows, and about a
+   third of it is under water. The numbers are the letters' widths in cap heights. */
+.hero {
+  min-height: calc(68svh - 4rem);
+  /* Room for the part of the letters that stands above the water. */
+  padding-bottom: calc(var(--dry) + 1.75rem);
+}
+:root {
+  --letter-gap: clamp(6px, 0.9vw, 14px);
+  --name-width: calc(100vw - 2 * clamp(1.25rem, 2.6vw, 2.5rem));
+  --cap: min((var(--name-width) - 7 * var(--letter-gap)) / 5.31, 36svh, 24rem);
+  --dry: calc(var(--cap) * 0.68);
+  --slot: calc(clamp(9rem, 15vw, 15rem));
+}
+.letters-frame {
   position: relative;
-  width: var(--room);
+  margin-top: calc(var(--dry) * -1);
+  padding-top: 30px;
+}
+.letters {
+  display: flex;
+  justify-content: space-between;
+  width: min(var(--name-width), 5.31 * var(--cap) + 7 * 2.5rem);
   margin-inline: auto;
-  height: var(--h);
-  perspective: 1900px;
-  perspective-origin: 50% 42%;
-  touch-action: pan-y;
 }
-.shelf-frame {
-  /* Falling boxes come out from under the headline and never cross it. */
-  clip-path: inset(-3svh 0 -100svh);
-  container-type: inline-size;
+.letter-link {
+  display: block;
+  text-align: center;
+  &:focus-visible {
+    outline-offset: 6px;
+  }
 }
-.shelf-track,
-.box {
-  position: absolute;
-  inset: 0 auto auto 0;
-  transform-style: preserve-3d;
-  transition:
-    transform var(--turn-time) var(--ease-out),
-    translate 0.2s var(--ease-out);
+.glyph {
+  display: block;
+  height: var(--cap);
+  overflow: visible;
 }
-.shelf-track {
-  width: 100%;
-  height: 100%;
-  transform: translateX(var(--shift));
-  /* Open boxes sit behind this plane, so it must not catch their clicks. */
-  pointer-events: none;
-}
-.box {
-  --w: calc(var(--ws) + var(--open) * (var(--wide) - var(--ws)));
-  --x: calc(var(--i) * (var(--ws) + var(--gap)) + var(--after) * (var(--wide) - var(--ws)) + var(--w) / 2 - var(--open) * (1 - var(--i) / (var(--count) - 1)) * var(--nudge));
-  /* Boxes on the left turn less than those on the right, so the spine stays in view from the centre. */
-  --turn: calc(var(--turn-from) + var(--i) / (var(--count) - 1) * var(--turn-by));
-  /* The nearest corner of an open box stays level with the closed spines. */
-  --z: calc(
-    (1 - var(--open)) * var(--d) / -2 - var(--open) *
-      (var(--ws) / 2 * sin(var(--turn)) + var(--d) / 2 * cos(var(--turn)))
-  );
-  height: var(--h);
-  transform: translate3d(var(--x), var(--lift, 0px), var(--z)) rotateY(calc(var(--open) * -1 * var(--turn)));
-}
-.face {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 3px;
-  background: var(--color);
-  color: var(--ink);
-  pointer-events: auto;
-  backface-visibility: hidden;
-}
-.face::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #000;
-  opacity: var(--shade);
-  pointer-events: none;
-  transition: opacity var(--turn-time) var(--ease-out);
-}
-.spine {
-  --shade: calc(var(--open) * 0.35);
-  left: calc(var(--ws) / -2);
-  width: var(--ws);
-  transform: translateZ(calc(var(--d) / 2));
-  padding-block: calc(var(--h) * 0.045);
-  cursor: pointer;
-  box-shadow: inset 1px 0 rgb(255 255 255 / 0.14), inset -1px 0 rgb(0 0 0 / 0.16);
-}
-.cover {
-  --shade: calc((1 - var(--open)) * 0.5);
-  left: calc(var(--d) / -2);
-  width: var(--d);
-  transform: rotateY(90deg) translateZ(calc(var(--ws) / 2));
-}
-.back {
-  --shade: 0.4;
-  left: calc(var(--d) / -2);
-  width: var(--d);
-  transform: rotateY(-90deg) translateZ(calc(var(--ws) / 2));
-  pointer-events: none;
-}
-.spine-kind {
-  opacity: calc(1 - var(--open));
-}
-.spine-name {
-  writing-mode: vertical-rl;
-  font-size: calc(var(--h) * 0.17);
-  font-stretch: var(--stretch);
-  font-weight: 760;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  white-space: nowrap;
-}
-/* Arrow keys repeat, so the boxes keep up with them. */
-.shelf[data-keys] {
-  --turn-time: 0.15s;
-}
-/* Neighbours cover a ring drawn outside a box, so it goes inside. */
-.face:focus-visible,
-.pile-box:focus-visible {
-  outline-color: currentColor;
-  outline-offset: -7px;
+.letter-name {
+  display: block;
+  padding-top: 1.75rem;
+  font-weight: 600;
 }
 @media (hover: hover) {
-  .box:hover {
-    translate: 0 calc((1 - var(--open)) * -12px);
-    /* Fills the space a raised box leaves, so it does not drop from under the pointer. */
-    &::before {
-      content: "";
-      position: absolute;
-      top: 100%;
-      left: calc(var(--ws) / -2);
-      width: calc((1 - var(--open)) * var(--ws));
-      height: 12px;
-      transform: translateZ(calc(var(--d) / 2));
-      pointer-events: auto;
-    }
+  .letter-link:hover .letter-name {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
 }
-/* The old caption leaves at once and the new one settles in. */
-@media (prefers-reduced-motion: no-preference) {
-  [data-caption] {
-    transition:
-      opacity 0.2s var(--ease-out),
-      translate 0.2s var(--ease-out);
-  }
-  [data-caption="hidden"] {
-    opacity: 0;
-    translate: 0 4px;
-    transition: none;
-  }
-}
-@media (max-width: 767px) {
-  .shelf {
-    --h: min(42svh, 96cqw);
-    --d: calc(var(--h) * 0.76);
-    --gap: 3px;
-    --ws: calc(var(--h) * 0.19);
-    --wide: calc(var(--d) + var(--ws) * 0.02);
-    --nudge: 0px;
-    --turn-from: 70deg;
-    --turn-by: 8deg;
-    --total: calc((var(--count) - 1) * (var(--ws) + var(--gap)) + var(--wide));
-    --shift: max(
-      min(0px, 50cqw - var(--active) * (var(--ws) + var(--gap)) - var(--wide) / 2),
-      100cqw - var(--total)
-    );
-  }
-  .spine-name {
-    font-size: calc(var(--h) * 0.125);
-  }
+/* The 3D letters replace the flat ones. Until they arrive the places stay empty
+   for a moment, and if they never do, the flat ones appear. */
+[data-letters="ready"] .glyph {
+  visibility: hidden;
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* Hidden briefly so the script can drop the boxes in. They appear anyway if it never runs. */
-  .box-in {
-    animation: box-in 0.8s step-end backwards;
+  .glyph {
+    animation: glyph-in 1.6s step-end backwards;
   }
-  @keyframes box-in {
+  @keyframes glyph-in {
     from {
       opacity: 0;
     }
   }
 }
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--slot) minmax(0, 1fr) minmax(0, 0.95fr);
+  align-items: center;
+  column-gap: 4rem;
+}
+.row-letter {
+  display: grid;
+  justify-items: center;
+  .glyph {
+    height: calc(var(--slot) * 1.2);
+  }
+}
+.row-name {
+  font-size: clamp(min(2.6rem, 10.5vw), 5vw, 5rem);
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  outline-offset: 6px;
+  /* The whole row opens the case study. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+}
+.row-cover {
+  aspect-ratio: 16 / 9.5;
+  overflow: hidden;
+  border-radius: 4px;
+  img {
+    width: 92%;
+    height: 90%;
+    margin: 10% 0 0 8%;
+    border-radius: 6px 0 0;
+    object-fit: cover;
+    object-position: left top;
+    transition: translate 0.5s var(--ease-out);
+  }
+  &[data-fit="phone"] img {
+    width: 40%;
+    height: auto;
+    margin: 7% auto 0;
+    border-radius: 1.4rem;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .row:hover .row-cover img {
+    translate: 0 -3%;
+  }
+}
+@media (max-width: 1023px) {
+  :root {
+    --slot: clamp(3.5rem, 20vw, 9rem);
+  }
+  .row {
+    grid-template-columns: var(--slot) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem clamp(1.25rem, 5vw, 3rem);
+  }
+  .row-cover {
+    grid-column: 1 / -1;
+  }
+}
+/* On a phone the name breaks into two rows, one standing on the other. */
+@media (max-width: 767px) {
+  :root {
+    --cap: min((var(--name-width) - 3 * var(--letter-gap)) / 2.88, 24svh);
+    --dry: calc(var(--cap) * 1.7 + var(--letter-gap));
+  }
+  .letters {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: var(--letter-gap);
+    width: var(--name-width);
+  }
+  .letter-name {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .shelf-track,
-  .box,
-  .face::after {
-    transition: none;
   }
 }
 
@@ -447,50 +401,39 @@
   }
 }
 
-/* All projects: the same boxes, sunk and lying flat. */
-.pile {
+/* A case study opens on its own colour, with its own letter. */
+.case-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 4px;
-}
-.pile-box {
-  display: grid;
+  min-height: calc(66svh - 4rem);
+  align-content: center;
   align-items: center;
-  gap: 0.35rem 2rem;
-  padding: 1rem 1.25rem;
-  border-radius: 3px;
-  box-shadow: inset 0 1px rgb(255 255 255 / 0.14);
+  gap: 2rem 4rem;
+  padding-block: 2rem 3rem;
 }
-.pile-name {
-  font-size: clamp(1.9rem, 4.2vw, 3.9rem);
-  font-weight: 760;
-  letter-spacing: -0.02em;
-  line-height: 1;
+.case-name {
+  font-size: clamp(min(3.25rem, 15vw), 11.5vw, 11rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.86;
+}
+.case-letter {
+  display: none;
+}
+.case-pad {
+  height: clamp(4rem, 14vw, 14rem);
+}
+.case-hero {
+  margin-top: calc(clamp(4rem, 14vw, 14rem) * -1);
 }
 @media (min-width: 1024px) {
-  .pile li {
-    width: 92%;
-    &:nth-child(3n + 2) {
-      margin-left: 5%;
-    }
-    &:nth-child(4n + 3) {
-      margin-left: 2%;
-    }
-    &:nth-child(5n + 4) {
-      margin-left: 8%;
-    }
+  .case-top {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
-  .pile-box {
-    grid-template-columns: 1fr 24rem;
-    min-height: 6rem;
-    padding: 0.9rem 2rem;
-  }
-}
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  .pile-name {
-    transition: translate 0.2s var(--ease-out);
-  }
-  a.pile-box:hover .pile-name {
-    translate: 0.75rem;
+  .case-letter {
+    display: block;
+    padding-right: 3vw;
+    .glyph {
+      height: min(24vw, 44svh);
+    }
   }
 }

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
 import { Contract } from "@/components/contract";
 import { Feeder } from "@/components/feeder";
+import { FloodLink } from "@/components/flood";
 import { Keyboard } from "@/components/keyboard";
+import { Glyph, Letters } from "@/components/letters";
 import { Contact, ExternalLink, Header } from "@/components/ui";
 import { projects, type Shot } from "@/lib/projects";
 
@@ -27,27 +29,46 @@ export default async function CaseStudy({ params }: Props) {
   if (at < 0) notFound();
   const project = projects[at];
   const next = projects[(at + 1) % projects.length];
-  const wide = project.shots.filter((shot) => shot.width > shot.height);
+  const screens = project.shots.filter((shot) => shot.width > shot.height);
+  const hero = screens.find((shot) => shot.width / shot.height > 1.4);
+  const wide = screens.filter((shot) => shot !== hero);
   const tall = project.shots.filter((shot) => shot.width <= shot.height);
   const wrap = "gutter mx-auto max-w-[calc(1480px+7rem)]";
+  const colors = {
+    background: project.color,
+    "--color-ink": project.ink,
+    "--color-paper": project.color,
+    "--color-green": project.ink,
+  } as CSSProperties;
 
   return (
     <>
-      <Header />
+      {/* The page opens in the colour that flooded the screen on the way here. */}
+      <div className="text-ink" style={colors}>
+        <Header />
+      </div>
       <main id="content" tabIndex={-1} className="outline-none">
-        <div style={{ background: project.color, color: project.ink }}>
-          <div className={`${wrap} pt-10 pb-10 md:pt-16`}>
-            <h1
-              className="text-[clamp(3.25rem,13vw,12rem)] leading-[0.86] font-bold tracking-[-0.03em]"
-              style={{ fontStretch: "88%" }}
-            >
-              {project.name}
-            </h1>
-            <p className="mt-8 max-w-[34ch] text-[clamp(1.25rem,2.2vw,1.9rem)] leading-snug">{project.summary}</p>
+        <div className="text-ink" style={colors}>
+          <div className={`${wrap} case-top`}>
+            <div>
+              <h1 className="case-name" style={{ fontStretch: "88%" }}>
+                {project.name}
+              </h1>
+              <p className="mt-8 max-w-[30ch] text-[clamp(1.35rem,2.4vw,2.2rem)] leading-snug text-balance">{project.summary}</p>
+            </div>
+            <span data-from={at} data-solo className="case-letter" aria-hidden>
+              <Glyph i={at} face={project.ink} side="rgb(0 0 0 / 0.35)" />
+            </span>
           </div>
+          {hero && <div className="case-pad" />}
         </div>
+        {hero && (
+          <div className={`${wrap} case-hero`}>
+            <Figure shot={hero} eager />
+          </div>
+        )}
 
-        <div className={`${wrap} grid gap-x-16 gap-y-10 py-12 md:py-16 lg:grid-cols-[18rem_1fr]`}>
+        <div className={`${wrap} grid gap-x-16 gap-y-10 py-12 md:py-20 lg:grid-cols-[18rem_1fr]`}>
           <dl className="grid content-start gap-5 sm:grid-cols-3 lg:grid-cols-1">
             <div>
               <dt className="text-soft">Role</dt>
@@ -110,18 +131,19 @@ export default async function CaseStudy({ params }: Props) {
           )}
         </div>
 
-        <Link href={`/work/${next.slug}`} className="group block focus-visible:-outline-offset-8 focus-visible:outline-current" style={{ background: next.color, color: next.ink }}>
+        <FloodLink href={`/work/${next.slug}`} color={next.color} className="group block focus-visible:-outline-offset-8 focus-visible:outline-current" style={{ background: next.color, color: next.ink }}>
           <span className={`${wrap} flex items-center justify-between gap-6 py-10`}>
             <span className="text-[clamp(1.75rem,5vw,4rem)] leading-tight font-bold tracking-[-0.025em] decoration-2 underline-offset-[0.15em] group-hover:underline">Next project: {next.name}</span>
           </span>
-        </Link>
+        </FloodLink>
       </main>
       <Contact />
+      <Letters />
     </>
   );
 }
 
-function Figure({ shot }: { shot: Shot }) {
+function Figure({ shot, eager = false }: { shot: Shot; eager?: boolean }) {
   return (
     <figure>
       <img
@@ -129,7 +151,7 @@ function Figure({ shot }: { shot: Shot }) {
         width={shot.width}
         height={shot.height}
         alt={shot.alt}
-        loading="lazy"
+        loading={eager ? "eager" : "lazy"}
         className="h-auto w-full rounded-md outline -outline-offset-1 outline-black/10"
       />
       {shot.caption && <figcaption className="mt-3 text-soft">{shot.caption}</figcaption>}
