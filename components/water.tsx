@@ -2,6 +2,7 @@
 
 import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
+import { useFlood } from "@/components/flood";
 import { inView } from "@/lib/in-view";
 import { type PondEvents, surface, tell } from "@/lib/pond";
 
@@ -12,7 +13,9 @@ const AIR = 30; // strip of sky above the surface
 const COLUMN = 12; // width of one surface spring
 
 type FishLook = { body: string; mark: string; eye?: string };
-type Fish = FishLook & {
+/** Every fish is a project: point at one to read its name, press it to open the page. */
+type Swimmer = FishLook & { name: string; href: string; color: string };
+type Fish = Swimmer & {
   x: number;
   y: number;
   vx: number;
@@ -29,9 +32,12 @@ type Fish = FishLook & {
 };
 type Pellet = { x: number; y: number; vx: number; vy: number; r: number; wet: boolean; age: number };
 
-export function Water({ looks, children }: { looks: FishLook[]; children: React.ReactNode }) {
+export function Water({ looks, children }: { looks: Swimmer[]; children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const flood = useFlood();
+  const openPage = useRef(flood);
+  openPage.current = flood;
 
   useEffect(() => {
     const water = root.current!;
@@ -52,10 +58,16 @@ export function Water({ looks, children }: { looks: FishLook[]; children: React.
     let springs: { y: number; v: number }[] = [];
     let pellets: Pellet[] = [];
     let drops: { x: number; y: number; vx: number; vy: number; r: number }[] = [];
+    let places: PondEvents["school"] = [];
+    let spots: ({ x: number; y: number } | undefined)[] = [];
+    let mouse: { x: number; y: number } | undefined;
+    let named: Fish | undefined;
+    let namedUntil = 0;
     const giant = { x: 0, y: 0, beat: 0, face: 1 };
     let passing: gsap.core.Tween | undefined;
     const rand = (a: number, b: number) => a + Math.random() * (b - a);
     const paper = getComputedStyle(document.documentElement).getPropertyValue("--color-paper");
+    const type = `600 16px ${getComputedStyle(water).fontFamily}`;
 
     const fish: Fish[] = looks.map((look, i) => ({
       ...look,
@@ -86,6 +98,21 @@ export function Water({ looks, children }: { looks: FishLook[]; children: React.
         .map((el) => el.getBoundingClientRect())
         .filter((r) => r.height && r.bottom > 0 && r.top < innerHeight)
         .map((r) => new DOMRect(r.x - 14, r.y - origin - 8, r.width + 28, r.height + 16));
+      spots = places.map((el) => {
+        const r = el?.getBoundingClientRect();
+        // A place that has scrolled away lets its fish go.
+        return r && r.bottom > 0 && r.top < innerHeight ? { x: r.x + r.width / 2, y: r.y + r.height / 2 - box.top } : undefined;
+      });
+    }
+
+    /** The fish at a point on screen. While there is food about, a press always means more food. */
+    function fishAt({ x, y }: { x: number; y: number }) {
+      if (pellets.length) return;
+      const top = view.getBoundingClientRect().top;
+      return fish.findLast((f, i) => {
+        const reach = f.size * (f === named ? 0.7 : 0.52);
+        return !spots[i] && f.alpha > 0.6 && Math.abs(f.x - x) < reach && Math.abs(f.y - cam + top - y) < reach * 0.62;
+      });
     }
 
     const band = () => ({ top: Math.max(open + 34, cam + 50), bottom: Math.max(open + 80, floor - 34) });
@@ -156,17 +183,18 @@ export function Water({ looks, children }: { looks: FishLook[]; children: React.
       drops = drops.filter((d) => d.y < AIR + 6);
 
       const { top, bottom } = band();
-      for (const f of fish) {
+      for (const [i, f] of fish.entries()) {
         f.fear = Math.max(0, f.fear - dt);
         // A long jump down the page: come in from just outside the view.
         if (f.y < cam - 260) f.y = cam - 80;
         if (f.y > floor + 260) f.y = floor + 80;
 
+        const spot = spots[i];
         let food: Pellet | undefined,
           near = 520;
         for (const p of pellets) {
           const d = Math.hypot(p.x - f.x, p.y - f.y);
-          if (!f.fear && p.wet && p.y > open + 10 && d < near) {
+          if (!spot && !f.fear && p.wet && p.y > open + 10 && d < near) {
             near = d;
             food = p;
           }
@@ -176,13 +204,14 @@ export function Water({ looks, children }: { looks: FishLook[]; children: React.
           pellets.splice(pellets.indexOf(food), 1);
           f.size *= f.size < (width < 768 ? 95 : 165) ? 1.012 : 1;
         }
-        if (!food && (Math.hypot(f.tx - f.x, f.ty - f.y) < 60 || f.ty < top - 20 || f.ty > bottom + 20)) wander(f);
-        const gx = (food?.x ?? f.tx) - f.x,
-          gy = (food?.y ?? f.ty) - f.y,
+        if (!spot && !food && (Math.hypot(f.tx - f.x, f.ty - f.y) < 60 || f.ty < top - 20 || f.ty > bottom + 20)) wander(f);
+        const gx = (spot?.x ?? food?.x ?? f.tx) - f.x,
+          gy = (spot?.y ?? food?.y ?? f.ty) - f.y,
           far = Math.hypot(gx, gy) || 1;
         const lost = f.y < cam || f.y > floor ? 2.4 : 1;
-        const speed = (46 + f.size * 0.16 + f.mood * 170 + f.fear * 330) * lost;
-        const turn = dt * (food ? 4.5 : f.fear ? 0.5 : 1.1) * lost;
+        // Called fish slow down as they arrive. One that is being pointed at waits.
+        const speed = spot ? Math.min(520, far * 2.4) : (46 + f.size * 0.16 + f.mood * 170 + f.fear * 330) * lost * (f === named ? 0.1 : 1);
+        const turn = spot ? dt * 5 : dt * (f === named ? 6 : food ? 4.5 : f.fear ? 0.5 : 1.1) * lost;
         f.vx += ((gx / far) * speed - f.vx) * turn;
         f.vy += ((gy / far) * speed * 0.8 - f.vy) * turn;
         for (const o of fish) {
@@ -190,7 +219,7 @@ export function Water({ looks, children }: { looks: FishLook[]; children: React.
             dy = f.y - o.y,
             d = Math.hypot(dx, dy),
             room = (f.size + o.size) * 0.42;
-          if (o !== f && d < room && d > 0) {
+          if (!spot && o !== f && d < room && d > 0) {
             f.vx += (dx / d) * 60 * dt;
             f.vy += (dy / d) * 90 * dt;
           }
@@ -222,11 +251,14 @@ export function Water({ looks, children }: { looks: FishLook[]; children: React.
           giant.y - cam,
         );
       }
-      for (const f of fish) {
+      for (const [i, f] of fish.entries()) {
+        const spot = spots[i];
+        // Nothing swims while the pond is still, so a called fish is simply there.
+        if (spot && (!dt || paused)) Object.assign(f, spot, { vx: f.side, vy: 0 });
         const y = f.y - cam,
           half = f.size / 2;
         // Fish fade behind words so the text always wins.
-        const behind = quiet.some(
+        const behind = !spot && quiet.some(
           (r) => f.x + half > r.left && f.x - half < r.right && y + half * 0.5 > r.top && y - half * 0.5 < r.bottom,
         );
         const goal = behind ? 0.13 : 1;
@@ -235,6 +267,20 @@ export function Water({ looks, children }: { looks: FishLook[]; children: React.
         drawFish(c, f, y);
       }
       c.globalAlpha = 1;
+      if (named) {
+        c.font = type;
+        const half = c.measureText(named.name).width / 2 + 12,
+          x = Math.max(half + 4, Math.min(width - half - 4, named.x)),
+          y = named.y - cam + named.size * 0.36 + 18;
+        c.beginPath();
+        c.roundRect(x - half, y - 15, half * 2, 30, 15);
+        c.fillStyle = "#e9efec";
+        c.fill();
+        c.fillStyle = "#10191b";
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillText(named.name, x, y + 1);
+      }
       c.fillStyle = "#e9b872";
       for (const p of pellets) {
         c.beginPath();
@@ -266,10 +312,17 @@ export function Water({ looks, children }: { looks: FishLook[]; children: React.
     function tick(time: number) {
       const dt = Math.min(0.04, (time - before) / 1000 || 0.016);
       before = time;
+      if (mouse) point(fishAt(mouse));
+      else if (time > namedUntil) point(undefined);
       if (!paused) step(dt, time);
       if (!paused && cam < AIR) springs.forEach((s, i) => (s.v += Math.sin(time / 700 + i * 0.35) * 0.009));
       draw(dt);
       frame = requestAnimationFrame(tick);
+    }
+
+    function point(f: Fish | undefined) {
+      named = f;
+      water.style.cursor = f ? "pointer" : "";
     }
 
     function run() {
@@ -285,6 +338,7 @@ export function Water({ looks, children }: { looks: FishLook[]; children: React.
     }
 
     function onScroll() {
+      mouse = undefined;
       measure();
       if (still.matches) run();
     }
@@ -311,9 +365,28 @@ export function Water({ looks, children }: { looks: FishLook[]; children: React.
     }
     function onClick(event: MouseEvent) {
       if ((event.target as Element).closest("a, button, input, [data-toy]") || getSelection()?.toString()) return;
+      // A mouse has already read the name. A finger reads it with the first tap and opens it with the second.
+      const f = fishAt({ x: event.clientX, y: event.clientY });
+      if (f && f === named) return openPage.current(f.href, f.color, event.clientX, event.clientY);
+      point(f);
+      namedUntil = performance.now() + 4000;
+      if (still.matches) return draw(0);
+      if (f) return;
       tell("drop", { x: event.clientX, y: event.clientY, count: 7 });
     }
     function onMove(event: PointerEvent) {
+      if (event.pointerType === "mouse") {
+        const over = event.target as Element;
+        const free = water.contains(over) && !over.closest("a, button, input, [data-toy], [data-quiet]");
+        mouse = free ? { x: event.clientX, y: event.clientY } : undefined;
+        if (still.matches) {
+          const f = mouse && fishAt(mouse);
+          if (f !== named) {
+            point(f);
+            draw(0);
+          }
+        }
+      }
       const y = event.clientY - view.getBoundingClientRect().top;
       if (cam < AIR && Math.abs(y - AIR) < 26)
         poke(event.clientX, Math.max(-0.7, Math.min(0.7, event.movementY * 0.12 + event.movementX * 0.02)));
@@ -368,6 +441,11 @@ export function Water({ looks, children }: { looks: FishLook[]; children: React.
         },
       );
     }
+    function onSchool(event: Event) {
+      places = (event as CustomEvent<PondEvents["school"]>).detail;
+      measure();
+      if (still.matches) run();
+    }
     function onPause(event: Event) {
       paused = (event as CustomEvent<boolean>).detail;
       passing?.paused(paused);
@@ -390,6 +468,7 @@ export function Water({ looks, children }: { looks: FishLook[]; children: React.
     addEventListener("pond:scare", onScare);
     addEventListener("pond:giant", onGiant);
     addEventListener("pond:pause", onPause);
+    addEventListener("pond:school", onSchool);
     addEventListener("pointermove", onMove, { passive: true });
     water.addEventListener("click", onClick);
     still.addEventListener("change", run);
@@ -405,6 +484,7 @@ export function Water({ looks, children }: { looks: FishLook[]; children: React.
       removeEventListener("pond:scare", onScare);
       removeEventListener("pond:giant", onGiant);
       removeEventListener("pond:pause", onPause);
+      removeEventListener("pond:school", onSchool);
       removeEventListener("pointermove", onMove);
       water.removeEventListener("click", onClick);
       still.removeEventListener("change", run);
@@ -495,9 +575,20 @@ const cycle = [
   { text: "Clearing the auger", ms: 500 },
 ];
 
+/** Every pause button on the page controls the same fish. */
+export function usePaused() {
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    const onPause = (event: Event) => setPaused((event as CustomEvent<boolean>).detail);
+    addEventListener("pond:pause", onPause);
+    return () => removeEventListener("pond:pause", onPause);
+  }, []);
+  return paused;
+}
+
 export function FeedButton({ quiet = false }: { quiet?: boolean }) {
   const [phase, setPhase] = useState(-1);
-  const [paused, setPaused] = useState(false);
+  const paused = usePaused();
 
   useEffect(() => {
     if (phase < 0) return;
@@ -509,16 +600,9 @@ export function FeedButton({ quiet = false }: { quiet?: boolean }) {
     };
   }, [phase]);
 
-  // The page has two of these, and they control the same fish.
   useEffect(() => {
-    const onPause = (event: Event) => {
-      const stopped = (event as CustomEvent<boolean>).detail;
-      setPaused(stopped);
-      if (stopped) setPhase(-1);
-    };
-    addEventListener("pond:pause", onPause);
-    return () => removeEventListener("pond:pause", onPause);
-  }, []);
+    if (paused) setPhase(-1);
+  }, [paused]);
 
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-1 motion-reduce:hidden">

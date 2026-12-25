@@ -23,6 +23,13 @@ A ninth project cannot simply be added: the name has no ninth letter. Swap one o
 - Standalone links use `text-link` with enough padding for a 44px tap area.
 - One filled button per view. "Feed the fish" is an outline while Resume is on screen.
 
+## Finding the way
+
+- The float (`components/depth.tsx`) appears once the header is out of sight and leaves before the contact links. A new section on the home page needs an entry in its `stops`.
+- A fish is its project. It keeps the project's colours, tells its name when pointed at and opens the case study. While there is food in the water, a press means more food.
+- A skill can be pressed only when a project's `stack` in `lib/projects.ts` backs it up. The match is by tool name, so spell it the same in both lists.
+- Nothing is reachable only through the canvas. Letters, the list and the skills lead to the same pages with real links.
+
 ## Motion
 
 | What | Time | Curve |

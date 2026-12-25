@@ -1,17 +1,19 @@
 import Link from "next/link";
 import { Contract } from "@/components/contract";
+import { Depth } from "@/components/depth";
 import { Feeder } from "@/components/feeder";
 import { Keyboard } from "@/components/keyboard";
 import { FloodLink } from "@/components/flood";
 import { Glyph, Letters } from "@/components/letters";
 import { Bait, GiantCue, Headshot } from "@/components/play";
+import { Skills } from "@/components/skills";
 import { Contact, ExternalLink, Header } from "@/components/ui";
 import { FeedButton, Water } from "@/components/water";
-import { awards, jobs, profile, proof, skills } from "@/lib/profile";
+import { awards, jobs, profile, proof } from "@/lib/profile";
 import { type Project, projects, wet } from "@/lib/projects";
 
 const wrap = "gutter mx-auto max-w-[calc(1480px+7rem)]";
-const looks = projects.map(wet);
+const looks = projects.map((p) => ({ ...wet(p), name: p.name, href: `/work/${p.slug}`, color: p.color }));
 const heading = "display text-[clamp(2rem,4vw,3.5rem)]";
 
 export default function Home() {
@@ -47,7 +49,7 @@ export default function Home() {
           </nav>
           <div className={`${wrap} flex flex-wrap items-center justify-between gap-x-10 gap-y-5 pt-8 lg:pt-12`}>
             <p className="max-w-[40ch] text-xl leading-normal" data-quiet>
-              Eight letters, eight projects. Pick one, or keep scrolling and they will come with you.
+              Eight letters, eight projects, eight fish. Pick one, or keep scrolling and they will come with you.
             </p>
             <FeedButton quiet />
           </div>
@@ -64,7 +66,7 @@ export default function Home() {
           </section>
 
           <section className={`${wrap} py-16 md:py-24`} aria-labelledby="proof">
-            <h2 id="proof" className={heading} data-quiet>
+            <h2 id="proof" className={`${heading} scroll-mt-16`} data-quiet>
               If you only have a minute
             </h2>
             <ul className="mt-12 grid gap-x-20 gap-y-14 md:mt-16 md:grid-cols-2 md:gap-y-20" data-quiet>
@@ -112,7 +114,7 @@ export default function Home() {
             </Feeder>
           </section>
 
-          <section className={`${wrap} grid gap-20 py-16 md:gap-28 md:py-24`} aria-label="Try the work">
+          <section className={`${wrap} grid gap-20 py-16 md:gap-28 md:py-24`} id="try" aria-label="Try the work">
             <div>
               <div className="mb-8 grid items-end gap-x-12 gap-y-3 lg:grid-cols-[1fr_26rem]" data-quiet>
                 <h2 className={heading}>Type something</h2>
@@ -171,7 +173,7 @@ export default function Home() {
             </div>
           </section>
 
-          <section className={`${wrap} py-16 md:py-24`}>
+          <section id="awards" className={`${wrap} py-16 md:py-24`}>
             <h2 className={heading} data-quiet>
               Education and awards
             </h2>
@@ -193,18 +195,11 @@ export default function Home() {
             </div>
           </section>
 
-          <section className={`${wrap} pt-8 pb-20 md:pb-28`}>
+          <section id="skills" className={`${wrap} scroll-mt-4 pt-8 pb-20 md:pb-28`}>
             <h2 className={heading} data-quiet>
               Skills
             </h2>
-            <dl className="mt-10 grid max-w-[74rem] gap-6" data-quiet>
-              {skills.map(([label, list]) => (
-                <div key={label} className="text-xl leading-relaxed">
-                  <dt className="inline font-semibold">{label}: </dt>
-                  <dd className="inline text-soft">{list}</dd>
-                </div>
-              ))}
-            </dl>
+            <Skills />
           </section>
           <Contact className="">
             <div className="mt-12">
@@ -214,6 +209,7 @@ export default function Home() {
         </Water>
       </main>
       <Letters />
+      <Depth />
     </>
   );
 }

@@ -1,6 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { profile } from "../lib/profile";
-import { projects } from "../lib/projects";
+import { projects, wet } from "../lib/projects";
 
 /** Three.js has taken over from the flat letters. */
 const afloat = (page: Page) => expect(page.locator("html")).toHaveAttribute("data-letters", "ready", { timeout: 15_000 });
@@ -373,6 +373,147 @@ test("the feeder turns without dragging", async ({ page }) => {
   await page.getByRole("button", { name: "Turn the feeder right" }).click();
   await page.waitForTimeout(700);
   expect(before.equals(await feeder.locator("canvas").screenshot())).toBe(false);
+});
+
+/** How much of an area of the pond is painted in exactly this colour, and the middle of it on screen. */
+const painted = (page: Page, hex: string, area: { x: number; y: number; width: number; height: number }) =>
+  page.locator(".water > canvas").evaluate(
+    (c: HTMLCanvasElement, { hex, area }) => {
+      const scale = c.width / c.clientWidth;
+      const top = c.getBoundingClientRect().top;
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      const { data, width } = c.getContext("2d")!.getImageData(area.x * scale, (area.y - top) * scale, area.width * scale, area.height * scale);
+      let n = 0, x = 0, y = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 250) continue; // faded, because it is behind words
+        if (Math.abs(data[i] - r) + Math.abs(data[i + 1] - g) + Math.abs(data[i + 2] - b) > 3) continue;
+        n++;
+        x += (i / 4) % width;
+        y += Math.floor(i / 4 / width);
+      }
+      return { n: n / scale ** 2, x: area.x + x / n / scale, y: area.y + y / n / scale };
+    },
+    { hex, area },
+  );
+const schoolLink = (page: Page, skill: string) => page.getByRole("list", { name: `Projects that used ${skill}` }).getByRole("link");
+const present = async (page: Page, link: Locator, slug: string) =>
+  (await painted(page, wet(projects.find((p) => p.slug === slug)!).body, (await link.boundingBox())!)).n;
+
+test("the float shows where you are and takes you anywhere in the pond", async ({ page }) => {
+  await page.goto("/");
+  const float = page.getByRole("button", { name: /Open the map/ });
+  await expect(float).toHaveCount(0);
+  await page.locator("#experience").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+  await expect(float).toHaveAccessibleName(/^Experience, \d+ metres down/);
+
+  const map = page.getByRole("navigation", { name: "Map of the page" });
+  await float.click();
+  await expect(map.getByRole("link")).toHaveCount(8);
+  await expect(map.getByRole("link", { name: "Experience" })).toHaveAttribute("aria-current", "location");
+  await page.keyboard.press("Escape");
+  await expect(map).toBeHidden();
+
+  for (const [name, id] of [["Skills", "skills"], ["Projects", "work"], ["Take Floyd apart", "floyd"]]) {
+    await float.click();
+    await map.getByRole("link", { name }).click();
+    await expect(map).toBeHidden();
+    await expect.poll(() => page.locator(`#${id}`).evaluate((el) => Math.abs(el.getBoundingClientRect().top) < innerHeight * 0.3), { timeout: 10_000 }).toBe(true);
+    await expect(float).toHaveAccessibleName(new RegExp(`^${name},`));
+  }
+  // It leaves before it could cover the contact links.
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await expect(float).toHaveCount(0);
+});
+
+test("the keyboard never lands behind the float", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.locator("#proof").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+  await page.locator("#proof ~ ul a").first().focus();
+  for (let i = 0; i < 25; i++) {
+    await page.keyboard.press("Tab");
+    const hidden = await page.evaluate(() => {
+      const el = document.activeElement!;
+      const float = document.querySelector(".depth[data-shown] .depth-float")?.getBoundingClientRect();
+      if (!float || el.closest(".depth")) return "";
+      const r = el.getBoundingClientRect();
+      const covered = r.height < 100 && r.bottom > float.top && r.top < float.bottom && r.right > float.left && r.left < float.right;
+      return covered ? el.textContent : "";
+    });
+    expect(hidden).toBe("");
+  }
+});
+
+test("a skill calls over the fish of the projects that used it", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#skills").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+  const skill = (name: string) => page.getByRole("button", { name, exact: true });
+  // Only skills with a project behind them can be pressed.
+  await expect(skill("Jest")).toHaveCount(0);
+  await expect(skill("Java")).toHaveCount(0);
+
+  await skill("TypeScript").click();
+  await expect(schoolLink(page, "TypeScript")).toHaveText(["Amihan", "Floyd", "AMLIG", "ProdukTa", "TipPost", "MathBounty"]);
+  await expect.poll(() => present(page, schoolLink(page, "TypeScript").nth(1), "floyd"), { timeout: 15_000 }).toBeGreaterThan(250);
+
+  // The first school closes above this one, and the pressed skill stays under the finger.
+  await skill("Supabase").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  const before = (await skill("Supabase").boundingBox())!.y;
+  await skill("Supabase").click();
+  await expect(schoolLink(page, "TypeScript")).toHaveCount(0);
+  await expect(schoolLink(page, "Supabase")).toHaveText(["Amihan", "ProdukTa"]);
+  expect(Math.abs((await skill("Supabase").boundingBox())!.y - before)).toBeLessThan(2);
+  await schoolLink(page, "Supabase").first().click();
+  await expectCase(page, projects[1]);
+});
+
+test("under reduced motion the called fish are simply there", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.locator("#skills").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+  await page.getByRole("button", { name: "Rust", exact: true }).click();
+  await expect.poll(() => present(page, schoolLink(page, "Rust"), "impact-80")).toBeGreaterThan(250);
+});
+
+test("a fish tells its name and opens its project", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const pond = page.locator(".water > canvas");
+  // Open water between two sections, where no words hide the fish.
+  await page.locator("#work").evaluate((el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * 0.3, behavior: "instant" }));
+  const hold = (on: boolean) => page.evaluate((on) => dispatchEvent(new CustomEvent("pond:pause", { detail: on })), on);
+  let found: { project: (typeof projects)[number]; x: number; y: number } | undefined;
+  // They swim where they like, so hold them still now and then until one is well clear of every link and word.
+  for (let look = 0; look < 12 && !found; look++) {
+    await hold(false);
+    await page.waitForTimeout(900);
+    await hold(true);
+    await page.waitForTimeout(700);
+    for (const project of projects) {
+      if (wet(project).body === "#ffffff") continue; // every fish has white eyes
+      const at = await painted(page, wet(project).body, { x: 0, y: 0, ...page.viewportSize()! });
+      if (at.n < 300) continue;
+      const free = await page.evaluate(
+        ({ x, y }) =>
+          [[0, 0], [-32, 0], [32, 0], [0, -32], [0, 32]].every(([dx, dy]) => {
+            const el = document.elementFromPoint(x + dx, y + dy);
+            return el?.closest(".water-deep") && !el.closest("a, button, [data-toy], [data-quiet]");
+          }),
+        at,
+      );
+      if (free) found = { project, ...at };
+    }
+  }
+  expect(found, "a fish in open water").toBeTruthy();
+  const { project, x, y } = found!;
+  const before = await pond.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  if (isMobile) await page.touchscreen.tap(x, y);
+  else await page.mouse.move(x, y, { steps: 3 });
+  await expect.poll(() => pond.evaluate((c: HTMLCanvasElement) => c.toDataURL())).not.toBe(before);
+  await expect(page.locator(".water-deep")).toHaveCSS("cursor", "pointer");
+  await expect(page).toHaveURL("/");
+  if (isMobile) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+  await expectCase(page, project);
 });
 
 test("a wrong address gets a page with a way back", async ({ page }) => {

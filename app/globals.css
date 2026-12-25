@@ -359,7 +359,8 @@
       height: 100%;
       flex-direction: column;
       justify-content: space-between;
-      padding-block: 1.5rem;
+      /* The float rests below the captions. */
+      padding-block: 1.5rem 5.5rem;
       pointer-events: none;
       a,
       button {
@@ -435,5 +436,128 @@
     .glyph {
       height: min(24vw, 44svh);
     }
+  }
+}
+
+/* A skill with projects behind it, and the open water where their fish gather. */
+.skill {
+  cursor: pointer;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  &[aria-pressed="true"] {
+    color: var(--color-feed);
+    text-decoration-thickness: 3px;
+  }
+  @media (hover: hover) {
+    &:hover {
+      text-decoration-thickness: 3px;
+    }
+  }
+}
+.school {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  gap: 0.5rem;
+  padding-block: 0.5rem 1rem;
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(auto-fill, 11rem);
+  }
+}
+.school-link {
+  display: block;
+  padding-bottom: 0.25rem;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  @media (hover: hover) {
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+}
+
+/* Whatever gets focus stops above the float, not behind it. */
+.water-deep :is(a, button) {
+  scroll-margin-bottom: 5.5rem;
+}
+
+/* The float and its map. It rises when the menu is out of sight and sinks again at the bottom. */
+.depth {
+  position: fixed;
+  z-index: 30;
+  inset: auto 0 max(1rem, env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+  visibility: hidden;
+  translate: 0 5rem;
+  transition:
+    translate 0.25s var(--ease-out),
+    visibility 0s 0.25s;
+  &[data-shown] {
+    visibility: visible;
+    translate: none;
+    transition: translate 0.25s var(--ease-out);
+  }
+}
+.depth-float {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 99px;
+  padding-inline: 1rem 1.25rem;
+  background: #05211c;
+  font-weight: 600;
+  pointer-events: auto;
+}
+.depth-map {
+  position: fixed;
+  inset: auto 0 calc(max(1rem, env(safe-area-inset-bottom)) + 3.5rem);
+  width: min(22rem, calc(100vw - 2rem));
+  max-height: calc(100svh - 6rem);
+  margin-inline: auto;
+  overflow: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+  padding: 0.5rem;
+  background: #05211c;
+  pointer-events: auto;
+  a {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-radius: 0.75rem;
+    padding-inline: 1rem;
+    font-weight: 600;
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+    &[aria-current] {
+      background: var(--color-ink);
+      color: #05211c;
+      span {
+        color: inherit;
+      }
+    }
+    @media (hover: hover) {
+      &:not([aria-current]):hover {
+        background: rgb(233 239 236 / 0.12);
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .depth {
+    transition: none;
   }
 }

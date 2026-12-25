@@ -5,6 +5,8 @@ export type PondEvents = {
   scare: { x: number; y: number; reach: number };
   giant: undefined;
   pause: boolean;
+  /** Where each project's fish should wait, by its place in the list. Fish without a place swim freely. */
+  school: (Element | null | undefined)[];
 };
 
 export function tell<K extends keyof PondEvents>(name: K, ...[detail]: PondEvents[K] extends undefined ? [] : [PondEvents[K]]) {

@@ -17,6 +17,8 @@ npm run dev       # http://localhost:3000
 
 - `components/water.tsx` draws the pond and the fish on one canvas.
 - `components/letters.tsx` and `lib/letters-scene.ts` draw the 3D letters. `components/flood.tsx` spreads a project's colour into its page.
+- `components/depth.tsx` is the float that shows how deep you are and opens a map of the page.
+- `components/skills.tsx` lists the skills. Pressing one calls over the fish of the projects that used it.
 - `components/play.tsx` holds the GSAP gags: the photo that jumps in, the finger gun, the resume bait and the giant.
 - `components/feeder.tsx` and `lib/feeder-scene.ts` show Floyd in 3D with Three.js. `public/work/floyd.glb` is made from the CAD file in the floyd-web-app repository, `docs/hardware/feeder/hagis-feeder.step`.
 - They talk to the pond through `tell()` in `lib/pond.ts`. All of it stays still for visitors who ask for reduced motion.
